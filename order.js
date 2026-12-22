@@ -78,7 +78,7 @@ function centerOrder(){
     svg+='<g role="button" tabindex="0" aria-label="'+name+'" data-color="'+name+'"><circle cx="'+x+'" cy="'+y+'" r="18" fill="'+c+'" stroke="'+(i<step?'#52ef90':'white')+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#132226" stroke-dasharray="5 6" stroke-width="2"/>'+label(x,y,i<step?i+1:name[0],16,'#0b2023')+'</g>'
    }
   }
-  board.innerHTML=svg
+  drawSurface(board,svg)
   for(const group of board.querySelectorAll('[data-color]')){
    const chip=group.querySelector('circle')
    group.insertAdjacentHTML('afterbegin',rect(+chip.getAttribute('cx')-19.5,+chip.getAttribute('cy')-19,39,38,'transparent','none'))

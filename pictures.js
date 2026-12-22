@@ -74,7 +74,7 @@ let pictureTimer
   index=i
   current=render(models[rounds[i]].map(j=>spots[j]))
   el("picProgress").textContent=(i%byGain.size+1)+" / "+byGain.size
-  table.innerHTML=current.svg
+  drawSurface(table,current.svg)
   field.value=output.textContent=field.className=''
   el('picPrev').disabled=i===0
  }

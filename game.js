@@ -1,4 +1,21 @@
 // La perspective change la projection, jamais les clés des mises.
+const playingSurfaces='#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack'
+// Safari peut décaler les textes SVG si leur pivot dépend de transform-box.
+// Utiliser les coordonnées du tapis, y compris pour les montants dans un groupe.
+function orientLabels(svg){
+ const dealer=document.documentElement.classList.contains('dealer')
+ for(const text of svg.querySelectorAll('text')){
+  if(text.closest('.pile'))continue
+  if(!dealer){text.removeAttribute('transform');continue}
+  const x=Number(text.getAttribute('x'))
+  const y=Number(text.getAttribute('y'))-parseFloat(text.style.fontSize)*.34
+  text.setAttribute('transform','rotate(180 '+x+' '+y+')')
+ }
+}
+function drawSurface(svg,markup){
+ svg.innerHTML=markup
+ if(svg.matches(playingSurfaces))orientLabels(svg)
+}
 function viewCoord(value,extent=1120){
  return document.documentElement.classList.contains('dealer')?extent-value:value
 }
@@ -7,6 +24,7 @@ function viewCoord(value,extent=1120){
  function select(view){
   const dealer=view==='croupier'
   document.documentElement.classList.toggle('dealer',dealer)
+  document.querySelectorAll(playingSurfaces).forEach(orientLabels)
   for(const button of options)button.setAttribute('aria-pressed',String(button.dataset.view===view))
   for(const [ovalId,tableId] of [['oval','scroll'],['seriesOval','seriesScroll'],['liveOval','liveScroll']]){
    const oval=document.getElementById(ovalId),table=document.getElementById(tableId)
@@ -151,7 +169,7 @@ function race(n,target=track,seriesName=null,overlay=null){
  for(const [cx,name,on] of [[275,'Voisins du Zéro',selected===zone(0)],[588,'Orphelins',selected===zone(8)],[850,'Tiers du cylindre',selected===zone(11)]]){
   s+=label(cx,78,name,20,on?gold:'white')
  }
- target.innerHTML=s+highlight+(overlay?overlay(point):"")
+ drawSurface(target,s+highlight+(overlay?overlay(point):""))
  if(target===track||target.id==='seriesTrack'){
   target.dataset.focusX=idx>=0?point(idx)[0]:[275,588,850][[zone(0),zone(8),zone(11)].indexOf(selected)]
   centerTrack(target)
@@ -261,7 +279,7 @@ function restore(saved){
  total=saved.total
  winner.textContent=n;winner.style.background=color(n)
  sector.textContent=zone(wheel.indexOf(n));race(n)
- felt.innerHTML=saved.board
+ drawSurface(felt,saved.board)
  payments.forEach(({form,input,message,ok,skip,hint},i)=>{
   const f=saved.fields[i]
   form.className=f.state;input.value=f.value;message.textContent=f.message
@@ -297,7 +315,7 @@ function round(){
  s+=chip(b.x,b.y,k,'#ff91ad')
  }
 
- felt.innerHTML=s
+ drawSurface(felt,s)
  clearTimeout(timer)
  for(const {form,input,ok,skip,message,hint} of payments){
   form.className=''

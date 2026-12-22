@@ -818,11 +818,11 @@ button,input{touch-action:manipulation}
  .library h1{font-size:clamp(19px,4.7vw,32px)}
 }
 .dealer :is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack){transform:rotate(180deg)}
-.dealer :is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack) :is(text,.trackLogo,.pile){
+.dealer :is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack) :is(.trackLogo,.pile){
  transform-box:fill-box;transform-origin:center;transform:rotate(180deg)
 }
 /* La base de chaque pile reste au centre de la station. */
 .dealer :is(#felt,#picTable,#seriesFelt,#liveBoard) .pile{transform-origin:50% calc(100% - 17px)}
-.dealer :is(#felt,#picTable,#seriesFelt,#liveBoard) .pile text{transform:none}
+
 .dealer #seriesZones{direction:rtl}
 .dealer #seriesZones button{direction:ltr}

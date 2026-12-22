@@ -103,10 +103,12 @@
   name.setAttribute('y',71)
   name.setAttribute('style','font-size:18px')
   name.insertAdjacentHTML('afterend','<g class="seriesStake" transform="translate('+cx+' 94) scale(1 .75)">'+marker(0,0,stake,'#ffda88')+'</g>')
+  orientLabels(track)
   const center=positions.get(String(winner))
   const outline=winner===0?zeroCell(true):rect(center.x-36,center.y-35,72,70,'none','#ffda72',5)
   board.innerHTML=base+outline+'<g class="liveChips"></g>'+Array.from(positions,([key,b])=>
   '<rect x="'+(b.x-19.5)+'" y="'+(b.y-19)+'" width="39" height="38" data-spot="'+key+'" fill="transparent" role="button" aria-label="'+key+'" tabindex="0"/>').join('')
+  orientLabels(board)
   render()
   centerView()
  }

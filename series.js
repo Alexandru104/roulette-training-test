@@ -55,7 +55,7 @@ const seriesGroups=[
   for(const button of buttons.children)button.setAttribute('aria-pressed',String(button.textContent===group.name))
   race(null,document.getElementById('seriesTrack'),group.name)
   const count=group.positions.reduce((s,p)=>s+p[1],0)
-  board.innerHTML=base+chips(group.positions)
+  drawSurface(board,base+chips(group.positions))
   info.textContent=group.name+' · '+count+' jetons sur '+group.positions.length+' positions'
  }
  for(const group of groups){
@@ -88,6 +88,7 @@ const seriesGroups=[
   board.innerHTML=base+'<g class="placed"></g>'+Array.from(positions,([key,b])=>
    '<rect data-spot="'+key+'" x="'+(b.x-19.5)+'" y="'+(b.y-19)+'" width="39" height="38" fill="transparent" role="button" tabindex="0" aria-label="'+key+'"/>'
   ).join('')
+  orientLabels(board)
   focusSection(0)
   drawTest()
  }
