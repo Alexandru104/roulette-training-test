@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1618">
+<title>Roulette européenne</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1618;color:#faf6e8;margin:0 auto;padding:0 3%;max-width:1160px;font:16px system-ui}header,section,form,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #334342;padding:14px 0}strong{letter-spacing:3px;color:#edcb86}button,input,select{background:#203333;color:inherit;border:1px solid #49605e;border-radius:10px;font:inherit;padding:10px;cursor:pointer}button:hover{border-color:#edcb86}section{margin:14px 0}b{font-size:24px}small{color:#b0c6c3}svg{width:100%;display:block;font:bold 23px system-ui;text-anchor:middle;fill:white}#felt{background:radial-gradient(ellipse at top,#12815c,#045039);border:3px solid #bc9658;border-radius:16px;box-shadow:inset 0 0 26px #001c18}#track{max-height:156px;margin:6px auto}input{width:125px;background:#101f22}form button{background:#efca85;color:#162220;font-weight:bold}output{display:block;margin:10px 0;color:#ffe0a5}#score{margin-left:auto}nav{padding:10px 0}dialog{background:#122728;color:white;border:1px solid #527670;border-radius:16px;max-width:min(420px,95vw)}dialog::backdrop{background:#0009}#winner{border:2px solid #f8d38a;border-radius:50%;width:52px;line-height:48px;text-align:center}
+@media(max-width:600px){body{padding:0 2%}section{gap:6px}#score{font-size:13px}#scroll{overflow:auto}#felt{min-width:690px}#track{min-width:760px}#oval{overflow:auto}}
+@media(orientation:landscape) and (max-height:550px){header,section{padding:4px;margin:0}#track{margin:0}form{gap:4px}button,input,select{padding:6px}#winner{line-height:32px;width:36px;font-size:18px}}
+#tableView{min-width:0}
+#next{margin-left:auto}
+.payments{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,1vw,14px)}
+
+h3{margin:14px 0 10px}h3 small{font-weight:400}
+.payments form{padding:12px;background:#132628;border-radius:14px;display:grid;grid-template-columns:1fr auto;gap:8px;min-width:0}
+.payments label{grid-column:1/-1;font-weight:600}
+.payments input{width:100%;min-width:0;text-align:center;cursor:text;font-size:18px}
+.payments input::placeholder{color:#edcb86}
+.payments .skip{background:none;color:#c6d8d7;font-weight:400;border:none;padding:6px}
+.payments output{margin:0;color:#ffb5a7;font-size:14px}
+.payments .correct button[type=submit]{background:#35d589;color:#062d1a}
+.correct output{color:#79efb0}.skipped output{color:#bdcecd}
+.payments button:disabled{cursor:default}.payments .skip:disabled{opacity:.45}
+@media(max-width:640px){.payments{grid-template-columns:1fr}.payments form{grid-template-columns:1fr 24% auto auto;padding:8px;gap:5px}.payments label{grid-column:auto;font-size:14px}.payments output:empty{display:none}.payments output:not(:empty){grid-column:1/-1;grid-row:2}.payments .skip{grid-row:1;grid-column:4}}
+
+.payments form{grid-template-columns:minmax(0,1fr) auto auto}
+.payments output{grid-column:1/3}
+.payments .hint{border-radius:50%;width:40px;height:40px;background:#233d3d;color:#ffdb86;border-color:#ba995d}
+.payments .wrong input,.payments .wrong output{color:#ff7179;border-color:#ff4656}
+.payments .wrong input{background:#38191e}
+.payments .wrong button[type=submit]{background:#c52c3c;color:white}
+.payments .correct input{background:#093928;border-color:#35d589;color:#62f5ac;opacity:1;-webkit-text-fill-color:#62f5ac}
+.payments .correct output{color:#62f5ac}
+.payments .revealed output{color:#ffdb86}
+.payments .hint:disabled{opacity:.45}
+@media(max-width:800px){.payments{grid-template-columns:1fr}.payments form{grid-template-columns:1fr auto auto;padding:9px}.payments label{grid-column:1/3}.payments .skip{grid-row:1;grid-column:3}.payments output:not(:empty){grid-row:3;grid-column:1/-1}.payments output:empty{display:none}}
+.payments .wrong input::selection{background:#61212e;color:#ff9298}</style>
+<link rel="stylesheet" href="mobile.css?v=vue-1">
+<div id="home">
+<main class="library">
+<h1>Roulette européenne</h1>
+<div class="preferences">
+<div id="perspective" role="group" aria-label="Point de vue">
+<button type="button" aria-pressed="true" data-view="joueur">Joueur</button>
+<button type="button" aria-pressed="false" data-view="croupier">Croupier</button>
+</div>
+<button id="soundToggle" type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="audible" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="silent" d="M16 9L22 15M16 15L22 9"/></svg><span>Son activé</span></button>
+</div>
+<div class="catalog">
+<a href="#calcul" id="startCalc">
+<small>EXERCICE 01</small>
+<svg aria-hidden="true" viewBox="0 0 180 148"><rect x="6" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="30" font-size="20" fill="#fff7e8">3</text><rect x="6" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="74" font-size="20" fill="#fff7e8">2</text><rect x="6" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="118" font-size="20" fill="#fff7e8">1</text><rect x="62" y="8" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="30" font-size="20" fill="#fff7e8">6</text><rect x="62" y="52" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><rect x="64.5" y="54.5" width="51" height="39" stroke="#ffda83" stroke-width="4" fill="none"/><text x="90" y="74" font-size="20" fill="#fff7e8">5</text><rect x="62" y="96" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="118" font-size="20" fill="#fff7e8">4</text><rect x="118" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="30" font-size="20" fill="#fff7e8">9</text><rect x="118" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="74" font-size="20" fill="#fff7e8">8</text><rect x="118" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="118" font-size="20" fill="#fff7e8">7</text><g transform="translate(62 52)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><ellipse cy="0" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><g transform="translate(0 -4)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="2" d="M-4 -3.5 C-3 -8 4 -7 4 -3 C4 0 0 2 -4 6 H4" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(118 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><ellipse cy="0" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><ellipse cy="-4" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><ellipse cy="-8" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><g transform="translate(0 -12)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="4" d="M2 6 V-6 L-4.5 2.5 H4.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(62 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="1" d="M-3.5 -4 L0 -6.2 V6 M-3.5 6 H3.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+<b>Calcul des paiements</b><span>Ouvrir →</span>
+</a>
+<a href="#pictures" id="startPictures"><small>EXERCICE 02</small><svg viewBox="0 0 240 240" id="picSample" aria-hidden="true"></svg><b>Les figures</b><span>Ouvrir →</span></a><a href="#ordre" id="startOrder"><small>EXERCICE 03</small><svg aria-hidden="true" viewBox="0 0 180 148"><rect x="6" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="30" font-size="20" fill="#fff7e8">3</text><rect x="6" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="74" font-size="20" fill="#fff7e8">2</text><rect x="6" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="118" font-size="20" fill="#fff7e8">1</text><rect x="62" y="8" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="30" font-size="20" fill="#fff7e8">6</text><rect x="62" y="52" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><rect x="64.5" y="54.5" width="51" height="39" stroke="#ffda83" stroke-width="4" fill="none"/><text x="90" y="74" font-size="20" fill="#fff7e8">5</text><rect x="62" y="96" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="118" font-size="20" fill="#fff7e8">4</text><rect x="118" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="30" font-size="20" fill="#fff7e8">9</text><rect x="118" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="74" font-size="20" fill="#fff7e8">8</text><rect x="118" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="118" font-size="20" fill="#fff7e8">7</text><g transform="translate(118 96) rotate(-90) translate(18 0)"><path d="M0 -2 H-1 V-7 L8 0 L-1 7 V2 H0Z" stroke="#122122" stroke-width="3" paint-order="stroke" fill="#ffe594"/></g><g transform="translate(118 52) rotate(141.84277341263095) translate(18 0)"><path d="M0 -2 H26.217975259059415 V-7 L35.217975259059415 0 L26.217975259059415 7 V2 H0Z" stroke="#122122" stroke-width="3" paint-order="stroke" fill="#ffe594"/></g><g transform="translate(118 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="1" d="M-3.5 -4 L0 -6.2 V6 M-3.5 6 H3.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(118 52)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#65bbff" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="2" d="M-4 -3.5 C-3 -8 4 -7 4 -3 C4 0 0 2 -4 6 H4" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(62 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ffdb64" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="3" d="M-3.8 -5 Q-1 -7 2 -6 C5 -5 4 0 0 0 H-1 H0 C5 0 5 5 2 6 Q-1 7 -4 5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><b>Ordre de paiement</b><span>Ouvrir →</span></a><a id="startSeries" href="#series"><small>EXERCICE 04</small><svg id="seriesIcon" viewBox="0 0 244 144" aria-hidden="true"></svg><b>Les séries</b><span>Ouvrir →</span></a>
+<a id="startCalls" href="#annonces"><small>EXERCICE 05</small><svg id="callIcon" viewBox="737 -60 293 222" role="img" aria-label="60 € sur le Tiers du cylindre, 50 € sur le 23 et ses voisins, numéro gagnant 10"></svg><b>Les annonces</b><span>Ouvrir →</span></a>
+</div>
+<footer>Créé par Tanasescu Alexandru, <span>chef de table au Club Barrière</span></footer>
+</main></div>
+<div id="exercise" hidden>
+<header><a href="#exercices" id="homeLink">← Exercices</a><span>Calcul des paiements</span><button onclick="menu.showModal()">Paramètres</button></header>
+<dialog id="menu" aria-labelledby="difficultyTitle">
+<form method="dialog" class="difficulty">
+<label id="difficultyTitle" for="level">Niveau de difficulté</label>
+<button type="button" onclick="menu.close()" aria-label="Fermer">×</button>
+<select id="level"><option value="1" selected>Novice · 3 à 10 jetons</option><option value="3">Intermédiaire · 11 à 25 jetons</option><option value="5">Avancé · 26 à 50 jetons</option><option value="custom">Personnalisé</option></select>
+<fieldset id="rangeBox" hidden disabled><legend>Jetons par manche</legend>
+<label>Minimum<input id="lowCount" type="number" inputmode="numeric" min="1" max="999" required></label>
+<label>Maximum<input id="highCount" type="number" inputmode="numeric" min="1" max="999" required></label>
+</fieldset>
+<div class="filters"><label><input type="checkbox" checked value="0">Plein<span>×35</span></label><label><input type="checkbox" checked value="1">Cheval<span>×17</span></label><label><input type="checkbox" checked value="3">Transversale<span>×11</span></label><label><input type="checkbox" checked value="2">Carré<span>×8</span></label><label><input type="checkbox" checked value="4">Sixain<span>×5</span></label></div>
+<fieldset id="values"><legend>Calculs en euros · facultatifs</legend>
+<label><input type="checkbox" value="5" checked>Couleur à 5 €</label>
+<label><input type="checkbox" value="10" >Couleur à 10 €</label>
+<label><input type="checkbox" value="20" >Couleur à 20 €</label>
+<label><input type="checkbox" value="25">Couleur à 25 €</label>
+</fieldset>
+<div id="limitError" role="alert" style="grid-column:1/-1;color:#ffaca0"></div><button class="apply" value="apply">Appliquer</button>
+</form></dialog>
+<section><b id="winner"></b><div><small>Numéro gagnant</small><div id="sector"></div></div><div class="roundNav"><button id="previous" disabled>← Précédent</button><button id="next">Suivant →</button></div></section>
+<main><div id="tableView"><div id="oval"><svg id="track" viewBox="0 0 1040 156" aria-label="Zoom sur le cylindre" role="button" tabindex="0"></svg></div><div id="scroll"><svg id="felt" viewBox="0 0 1120 390" aria-label="Zoom sur le tapis" role="button" tabindex="0"></svg></div></div>
+<h3>Calcul des paiements <small>· Hors mises</small></h3>
+<div class="payments">
+<form data-unit="1" autocomplete="off">
+<label for="answer0">Gain total</label>
+<input id="answer0" aria-label="Gain total en jetons" inputmode="none" maxlength="7" placeholder="–" required pattern="[0-9]+">
+<button type="submit">OK</button>
+<button type="button" class="hint" title="Voir la réponse" aria-label="Voir la réponse">?</button>
+<output aria-live="polite"></output>
+<button class="skip" type="button">Passer</button>
+</form>
+<form data-unit="5" autocomplete="off">
+<label for="answer1">Couleur à 5 €</label>
+<input id="answer1"  inputmode="none" maxlength="7" placeholder="–" required pattern="[0-9]+">
+<button type="submit">OK</button>
+<button type="button" class="hint" title="Voir la réponse" aria-label="Voir la réponse">?</button>
+<output aria-live="polite"></output>
+<button class="skip" type="button">Passer</button>
+</form>
+<form data-unit="10" autocomplete="off">
+<label for="answer2">Couleur à 10 €</label>
+<input id="answer2"  inputmode="none" maxlength="7" placeholder="–" required pattern="[0-9]+">
+<button type="submit">OK</button>
+<button type="button" class="hint" title="Voir la réponse" aria-label="Voir la réponse">?</button>
+<output aria-live="polite"></output>
+<button class="skip" type="button">Passer</button>
+</form>
+<form data-unit="20" autocomplete="off">
+<label for="answer3">Couleur à 20 €</label>
+<input id="answer3"  inputmode="none" maxlength="7" placeholder="–" required pattern="[0-9]+">
+<button type="submit">OK</button>
+<button type="button" class="hint" title="Voir la réponse" aria-label="Voir la réponse">?</button>
+<output aria-live="polite"></output>
+<button class="skip" type="button">Passer</button>
+</form>
+<form data-unit="25" autocomplete="off">
+<label for="answer4">Couleur à 25 €</label>
+<input id="answer4"  inputmode="none" maxlength="7" placeholder="–" required pattern="[0-9]+">
+<button type="submit">OK</button>
+<button type="button" class="hint" title="Voir la réponse" aria-label="Voir la réponse">?</button>
+<output aria-live="polite"></output>
+<button class="skip" type="button">Passer</button>
+</form>
+</div>
+<div id="pad" role="group" aria-label="Pavé numérique">
+<button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" aria-label="Effacer un chiffre">⌫</button><button type="button">0</button><button type="button">OK</button>
+</div></main>
+</div><div id="pictures" hidden>
+<header><a href="#exercices">← Exercices</a><strong>Les figures</strong></header>
+<main class="practice">
+<div><section><b>Numéro 5</b><small>1 jeton par position</small><small id="picProgress"></small></section>
+<svg id="picTable" viewBox="0 0 340 264" aria-label="Première douzaine, numéro gagnant 5"></svg>
+<div class="picNav" id="playNav"><button id="picPrev">← Précédent</button><button id="picNext">Suivant →</button></div></div>
+<div class="picControls"><label for="picAnswer">Gain total en jetons</label>
+<div class="picNav"><input id="picAnswer" inputmode="none" autocomplete="off" placeholder="–" maxlength="3"><button id="picHint" aria-label="Voir le calcul">?</button></div>
+<output id="picResult" aria-live="polite"></output>
+<div id="picPad" role="group" aria-label="Pavé numérique"></div></div>
+</main></div><div id="orderPage" hidden>
+<header><a href="#exercices">← Exercices</a><strong>Ordre de paiement</strong></header>
+<main>
+<div class="orderBar">
+<button id="orderLearn">Visualisation</button><button id="orderTest">Test</button>
+<button id="orderZoom" aria-controls="orderBoard" aria-pressed="false">Zoom +</button>
+<div id="orderRanges" role="group" aria-label="Séries" hidden></div><b id="orderWinner"></b>
+<button id="orderNext">Suivant →</button></div>
+<p id="orderPrompt"></p>
+<div id="orderScroll"><svg id="orderBoard" viewBox="0 0 1120 390" aria-label="Positions gagnantes"></svg></div>
+<div class="orderChoices"><button id="orderUndo" title="Annuler la dernière couleur" aria-label="Annuler la dernière couleur" hidden disabled>↶</button><div id="orderColors"></div></div>
+<output aria-live="polite" id="orderStatus"></output><ol id="orderList"></ol>
+</main></div>
+<div id="seriesPage" hidden>
+<header><a href="#exercices">← Exercices</a><strong>Les séries</strong></header>
+<main>
+<div class="seriesModes">
+<button id="seriesView" aria-pressed="true">Visualisation</button>
+<button id="seriesTest" aria-pressed="false">Test</button>
+<button id="seriesZoom" aria-pressed="false" aria-controls="seriesScroll">Zoom +</button>
+<strong id="seriesTarget" hidden></strong>
+</div>
+<div id="seriesButtons" role="group" aria-label="Choisir une série"></div>
+<div class="seriesTable"><div id="seriesOval"><svg id="seriesTrack" viewBox="0 0 1040 156" aria-label="Zoom sur le cylindre" role="button" tabindex="0"></svg></div>
+<div id="seriesScroll"><svg id="seriesFelt" viewBox="0 0 1120 390" aria-label="Table de roulette"></svg></div></div>
+<div id="seriesZones" hidden role="group" aria-label="Aller aux numéros">
+<button>0–9</button><button>10–18</button><button>19–27</button><button>28–36</button>
+</div>
+<div id="seriesActions" hidden>
+<small>1 touche : 1 jeton · 2 touches : 2 jetons · 3 touches : retirer</small>
+
+<button id="seriesUndo" aria-label="Annuler la dernière action" title="Annuler la dernière action">↶</button>
+<button id="seriesClear">Effacer</button>
+<button id="seriesCheck">Vérifier</button>
+</div>
+<output id="seriesInfo" aria-live="polite"></output>
+</main></div>
+<div id="calls" hidden>
+<header><a href="#exercices">← Exercices</a><strong>Les annonces</strong>
+<label class="tableUnit">Couleur à <select id="callUnit" autocomplete="off"><option value="5" selected>5 €</option><option value="10">10 €</option><option value="25">25 €</option></select></label>
+</header>
+<main>
+<div id="liveCall">
+<div class="liveHeading"><b>2</b><div><small>Numéro gagnant</small><h2>Où placer les jetons de 5 € ?</h2></div>
+<select id="liveLevel" aria-label="Niveau de difficulté"><option value="0">Novice</option><option value="1">Intermédiaire</option><option value="2">Avancé</option></select></div>
+<div class="liveBets"><div>Voisins du Zéro <strong>180 €</strong></div><div>21 et ses voisins <strong>100 €</strong></div><div>25 et ses voisins <strong>50 €</strong></div></div>
+<div id="liveOval"><svg id="liveTrack" viewBox="0 -58 1040 214" aria-label="Annonces sur le racetrack"></svg></div>
+<div id="liveScroll"><svg id="liveBoard" viewBox="0 0 1120 390" aria-label="Placer les jetons sur le tapis"></svg></div>
+<div class="liveTools"><button id="liveUndo" title="Annuler la dernière action" aria-label="Annuler la dernière action">↶</button><div class="livePair"><button id="liveReset">Effacer</button><button id="liveSkip">Passer →</button></div><div class="liveAnswers"><button id="liveHint" aria-label="Afficher la solution" aria-pressed="false">?</button><button id="liveCheck">Vérifier</button></div></div>
+<output id="liveResult" aria-live="polite">Touchez les stations gagnantes. Chaque touche ajoute un jeton.</output>
+</div>
+
+</main></div>
+<div id="answerGlow" aria-hidden="true"></div>
+<script src="game.js?v=vue-1"></script><script src="pictures.js?v=figures-2"></script><script src="order.js?v=vue-1"></script><script src="series.js?v=vue-1"></script><script src="annonces.js?v=oval-3"></script><script src="placement.js?v=vue-1"></script><script src="navigation.js?v=home-1"></script></html>
+
+
+
+
+
+
+
