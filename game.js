@@ -690,7 +690,7 @@ const sprint=(()=>{
  const panel=el('sprintPanel'),btn=el('sprintBtn'),page=el('exercise'),clock=el('spClock')
  const save=el('spSave')
  let running=false,start,end,hits,errors,tick,free,result
- const level=()=>hits<3?1:hits<6?3:5
+ const level=()=>hits<4?1:hits<8?3:5
  const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
  const endpoint='https://shuqgpzsmvbsaujzplds.supabase.co/rest/v1/rpc/roulette_chrono'
  const publishable='sb_publishable_eNzmlcDkIfVksItXOmbLRA_Aa74R9tv'
@@ -752,7 +752,7 @@ const sprint=(()=>{
    end=performance.now()+data.ms
    payments[0].input.disabled=false
    if(correct){
-    answerFeedback(true,hits===3||hits===6)
+    answerFeedback(true,hits===4||hits===8)
     round()
    }else if(data.ms>0)mistake()
   }catch{
