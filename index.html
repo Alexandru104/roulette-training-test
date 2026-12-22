@@ -34,11 +34,14 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 .payments .hint:disabled{opacity:.45}
 @media(max-width:800px){.payments{grid-template-columns:1fr}.payments form{grid-template-columns:1fr auto auto;padding:9px}.payments label{grid-column:1/3}.payments .skip{grid-row:1;grid-column:3}.payments output:not(:empty){grid-row:3;grid-column:1/-1}.payments output:empty{display:none}}
 .payments .wrong input::selection{background:#61212e;color:#ff9298}</style>
-<link rel="stylesheet" href="mobile.css?v=serie-11">
+<link rel="stylesheet" href="mobile.css?v=roulette-6">
+
 <div id="home">
 <main class="library">
 <h1>Roulette européenne</h1>
 <button id="soundToggle" type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="audible" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="silent" d="M16 9L22 15M16 15L22 9"/></svg><span>Son activé</span></button>
+
+
 <div class="catalog">
 <a href="#calcul" id="startCalc">
 <small>EXERCICE 01</small>
@@ -47,11 +50,29 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 </a>
 <a href="#pictures" id="startPictures"><small>EXERCICE 02</small><svg viewBox="0 0 240 240" id="picSample" aria-hidden="true"></svg><b>Les figures</b><span>Ouvrir →</span></a><a href="#ordre" id="startOrder"><small>EXERCICE 03</small><svg aria-hidden="true" viewBox="0 0 180 148"><rect x="6" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="30" font-size="20" fill="#fff7e8">3</text><rect x="6" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="74" font-size="20" fill="#fff7e8">2</text><rect x="6" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="118" font-size="20" fill="#fff7e8">1</text><rect x="62" y="8" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="30" font-size="20" fill="#fff7e8">6</text><rect x="62" y="52" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><rect x="64.5" y="54.5" width="51" height="39" stroke="#ffda83" stroke-width="4" fill="none"/><text x="90" y="74" font-size="20" fill="#fff7e8">5</text><rect x="62" y="96" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="118" font-size="20" fill="#fff7e8">4</text><rect x="118" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="30" font-size="20" fill="#fff7e8">9</text><rect x="118" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="74" font-size="20" fill="#fff7e8">8</text><rect x="118" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="118" font-size="20" fill="#fff7e8">7</text><g transform="translate(118 96) rotate(-90) translate(18 0)"><path d="M0 -2 H-1 V-7 L8 0 L-1 7 V2 H0Z" stroke="#122122" stroke-width="3" paint-order="stroke" fill="#ffe594"/></g><g transform="translate(118 52) rotate(141.84277341263095) translate(18 0)"><path d="M0 -2 H26.217975259059415 V-7 L35.217975259059415 0 L26.217975259059415 7 V2 H0Z" stroke="#122122" stroke-width="3" paint-order="stroke" fill="#ffe594"/></g><g transform="translate(118 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="1" d="M-3.5 -4 L0 -6.2 V6 M-3.5 6 H3.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(118 52)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#65bbff" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="2" d="M-4 -3.5 C-3 -8 4 -7 4 -3 C4 0 0 2 -4 6 H4" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(62 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ffdb64" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="3" d="M-3.8 -5 Q-1 -7 2 -6 C5 -5 4 0 0 0 H-1 H0 C5 0 5 5 2 6 Q-1 7 -4 5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><b>Ordre de paiement</b><span>Ouvrir →</span></a><a id="startSeries" href="#series"><small>EXERCICE 04</small><svg id="seriesIcon" viewBox="0 0 244 144" aria-hidden="true"></svg><b>Les séries</b><span>Ouvrir →</span></a>
 <a id="startCalls" href="#annonces"><small>EXERCICE 05</small><svg id="callIcon" viewBox="737 -60 293 222" role="img" aria-label="60 € sur le Tiers du cylindre, 50 € sur le 23 et ses voisins, numéro gagnant 10"></svg><b>Les annonces</b><span>Ouvrir →</span></a>
+<a id="startDefi" href="#defi"><small>EXERCICE 06</small>
+<svg aria-hidden="true" viewBox="0 0 180 148"><g stroke="#ffda91" stroke-width="5" stroke-linejoin="round"><path d="M56 31H24Q24 78 68 78M124 31H156Q156 78 112 78" fill="none"/><path d="M53 20H127Q127 85 90 91Q53 85 53 20Z" fill="#946229"/><path d="M90 90V111M70 111H110" stroke-linecap="round"/><circle cx="90" cy="50" r="22" fill="#092928"/><path d="M90 34V51L102 57" fill="none" stroke-linecap="round"/></g><rect x="18" y="126" width="40" height="19" rx="2" fill="#ced9df"/><rect x="64" y="116" width="52" height="29" rx="2" fill="#ffd16d"/><rect x="122" y="133" width="40" height="12" rx="2" fill="#d78a56"/></svg>
+<b>Challenge 104</b><span>Contre-la-montre →</span></a>
 </div>
 <footer>Créé par Tanasescu Alexandru, <span>chef de table au Club Barrière</span></footer>
 </main></div>
+
+<dialog id="sprintPanel" aria-labelledby="spTitle">
+<button id="spClose" aria-label="Fermer">×</button>
+<h2 id="spTitle">Challenge 104</h2>
+<div id="spIntro"><p>Défiez vos collègues en ligne. Calculez le gain total en jetons avant la fin du chrono.</p>
+<div class="spRules"><strong>60 s</strong><strong>✓ +10 s</strong><strong>✗ −5 s</strong></div>
+<p>Questions 1–3 · Novice<br>Questions 4–6 · Intermédiaire<br>À partir de la 7ᵉ · Avancé</p></div>
+<div id="spEnd" hidden><div id="spSummary"></div>
+<p id="spPrivacy"></p><form id="spSave"><input aria-label="Votre pseudo" placeholder="Votre pseudo" maxlength="20" required pattern=".*\S.*" autocomplete="off"><button>Enregistrer</button></form></div>
+<button id="spStart">Démarrer</button>
+
+<p id="spStatus" role="status"></p><h4>Classement · Top 10</h4>
+<div id="spTabs"><button value="day">Jour</button><button value="week">Semaine</button></div>
+<div id="spBoard"></div><small id="spNotice">Meilleur score par pseudo · Heure de Paris. À égalité, le moins d’erreurs, puis le meilleur temps.</small>
+</dialog>
 <div id="exercise" hidden>
-<header><a href="#exercices" id="homeLink">← Exercices</a><span>Calcul des paiements</span><button onclick="menu.showModal()">Paramètres</button></header>
+<header><a href="#exercices" id="homeLink">← Exercices</a><span>Calcul des paiements</span><button id="sprintBtn">Quitter le challenge</button><button id="freeSettings" onclick="menu.showModal()">Paramètres</button></header>
 <dialog id="menu" aria-labelledby="difficultyTitle">
 <form method="dialog" class="difficulty">
 <label id="difficultyTitle" for="level">Niveau de difficulté</label>
@@ -80,7 +101,7 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
  <button type="button" id="confirmNumbers">Valider la sélection</button>
 </div>
 </dialog>
-<section><b id="winner"></b><div><small>Numéro gagnant</small><div id="sector"></div></div><div class="roundNav"><button id="previous" disabled>← Précédent</button><button id="next">Suivant →</button></div></section>
+<section><b id="winner"></b><div><small>Numéro gagnant</small><div id="sector"></div></div><div id="spClock" hidden><strong></strong><span></span></div><div class="roundNav"><button id="previous" disabled>← Précédent</button><button id="next">Suivant →</button></div></section>
 <main><div id="tableView"><div id="scroll"><svg id="felt" viewBox="0 0 1120 390" aria-label="Zoom sur le tapis" role="button" tabindex="0"></svg></div><div id="oval"><svg id="track" viewBox="0 0 1040 156" aria-label="Zoom sur le cylindre" role="button" tabindex="0"></svg></div></div>
 <h3>Calcul des paiements <small>· Hors mises</small></h3>
 <div class="payments">
@@ -200,7 +221,7 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 
 </main></div>
 <div id="answerGlow" aria-hidden="true"></div>
-<script src="game.js?v=serie-11"></script><script src="pictures.js?v=croupier-1"></script><script src="order.js?v=croupier-1"></script><script src="series.js?v=series-b"></script><script src="annonces.js?v=oval-3"></script><script src="placement.js?v=serie-11"></script><script src="navigation.js?v=etoile-6"></script></html>
+<script src="game.js?v=challenge-104"></script><script src="pictures.js?v=croupier-1"></script><script src="order.js?v=croupier-1"></script><script src="series.js?v=series-b"></script><script src="annonces.js?v=oval-3"></script><script src="placement.js?v=serie-11"></script><script src="navigation.js?v=roulette-6"></script></html>
 
 
 

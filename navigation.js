@@ -1,6 +1,9 @@
 const homeView=document.getElementById('home')
 const exerciseView=document.getElementById('exercise')
 function showView(){
+ sprint.leave()
+ if(/^#(jeux|craps(?:-.*)?)$/.test(location.hash))history.replaceState(null,'','#exercices')
+
  const callsOpen=location.hash==='#annonces'
  document.getElementById('calls').hidden=!callsOpen
  if(callsOpen)document.getElementById('calls').dispatchEvent(new Event('exercise-open'))
@@ -16,6 +19,8 @@ function showView(){
  if(!picture)clearTimeout(pictureTimer)
  exerciseView.hidden=!playing
  document.title=homeView.hidden?(callsOpen?'Les annonces':series?'Les séries':order?'Ordre de paiement':picture?'Les figures':'Calcul des paiements')+' · Roulette européenne':'Roulette européenne'
+
+
  if(!playing){
   if(menu.open)menu.close()
   clearTimeout(timer)
@@ -23,6 +28,7 @@ function showView(){
   if(returnRound)round()
   round()
  }
+ if(location.hash==='#defi'){document.title='Challenge 104 · Roulette européenne';sprint.open()}
  window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',showView)
@@ -158,7 +164,7 @@ function spinIntro(intro){
  return ()=>cancelAnimationFrame(frame)
 }
 
-if(!homeView.hidden && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+if(!homeView.hidden && !location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches){
  const intro=document.createElement('div')
  intro.id='atelierIntro'
  intro.setAttribute('aria-hidden','true')

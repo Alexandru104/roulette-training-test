@@ -366,21 +366,22 @@ backButton.onclick=()=>{
  backButton.disabled=true
 }
 function round(){
+ const remote=sprint.running?sprint.layout():null
  if(returnRound){
   restore(returnRound)
   returnRound=null
   backButton.disabled=false
   return
  }
- if(felt.innerHTML){lastRound=snapshot();backButton.disabled=false}
- calcStreak.begin()
+ if(!sprint.running&&felt.innerHTML){lastRound=snapshot();backButton.disabled=false}
+ if(!sprint.running)calcStreak.begin()
 
- const {allowed,numbers}=eligible()
- let n=nextWinner(numbers),pool=allowed.filter(b=>b.nums.includes(n)),s=base
+ const {allowed,numbers}=sprint.running?eligible(new Set([0,1,2,3,4]),3):eligible()
+ let n=remote?.n??nextWinner(numbers),pool=allowed.filter(b=>b.nums.includes(n)),s=base
  winner.textContent=n;winner.style.background=color(n);sector.textContent=zone(wheel.indexOf(n));race(n)
  const pos=bets.find(b=>b.nums.length===1&&b.nums[0]===n);s+=n===0?zeroCell(true):rect(pos.x-36,pos.y-35,72,70,'none','#ffda72',5)
  total=0
- for(const {b,k} of stacks(savedLevel,pool)){
+ for(const {b,k} of remote?.piles??stacks(savedLevel,pool)){
 
  total+=k*b.pay
  s+=chip(b.x,b.y,k,'#ff91ad')
@@ -406,6 +407,7 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
  const answer=()=>total*Number(form.dataset.unit)
  hint.onclick=()=>{
   if(input.disabled)return
+  if(sprint.running)return
   if(!returnRound)calcStreak.assist()
   activate(i)
   form.className='revealed'
@@ -414,6 +416,7 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
  function finish(pass){
   if(input.disabled)return
   const correct=Number(input.value)===answer()
+  if(sprint.running){if(!pass&&input.value)sprint.submit();return}
   if(pass&&!returnRound)calcStreak.assist()
   if(!pass&&!correct){
    if(!returnRound)calcStreak.miss()
@@ -474,7 +477,7 @@ document.querySelectorAll('#pad button').forEach(btn=>{
  btn.onclick=()=>enterKey(btn.textContent)
 })
 document.addEventListener('keydown',e=>{
- if(document.getElementById("exercise").hidden||e.ctrlKey||e.metaKey||e.altKey||menu.open||e.target.tagName==='SELECT')return
+ if(document.getElementById("sprintPanel").open||document.getElementById("exercise").hidden||e.ctrlKey||e.metaKey||e.altKey||menu.open||e.target.tagName==='SELECT')return
  if(e.key==='Enter'&&e.target.tagName==='BUTTON'&&!e.target.closest('#pad'))return
  const key=({Enter:'OK',Backspace:'⌫'})[e.key]||e.key
  if(/^[0-9]$/.test(key)||key==='OK'||key==='⌫'){
@@ -681,3 +684,210 @@ menu.onclose=()=>{
 
 
 
+
+const sprint=(()=>{
+ const el=id=>document.getElementById(id)
+ const panel=el('sprintPanel'),btn=el('sprintBtn'),page=el('exercise'),clock=el('spClock')
+ const save=el('spSave')
+ let running=false,start,end,hits,errors,tick,free,result
+ const level=()=>hits<3?1:hits<6?3:5
+ const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+ const endpoint='https://shuqgpzsmvbsaujzplds.supabase.co/rest/v1/rpc/roulette_chrono'
+ const publishable='sb_publishable_eNzmlcDkIfVksItXOmbLRA_Aa74R9tv'
+ let session=null,waiting=false,epoch=0,period='day',request=0
+ const status=el('spStatus'),play=el('spStart')
+ async function rpc(cmd,args={}){
+  const controller=new AbortController()
+  const abort=setTimeout(()=>controller.abort(),6000)
+  try{
+   const res=await fetch(endpoint,{method:'POST',headers:{apikey:publishable,'Content-Type':'application/json'},body:JSON.stringify({cmd,...args}),signal:controller.signal})
+   if(!res.ok)throw Error('Supabase '+res.status)
+   return await res.json()
+  }finally{clearTimeout(abort)}
+ }
+ function display(data){
+  const list=el('spBoard')
+  list.replaceChildren()
+  if(!data.length)list.textContent='Aucun score enregistré.'
+  data.forEach((x,i)=>{
+   const row=document.createElement('div')
+   for(const v of [i+1,x.name,'✓ '+x.hits,'✗ '+x.errors,time(x.seconds)]){
+    const cell=document.createElement('span')
+    cell.textContent=v
+    row.append(cell)
+   }
+   list.append(row)
+  })
+ }
+ async function board(){
+  const id=++request
+  for(const button of el('spTabs').children)button.setAttribute('aria-pressed',String(period===button.value))
+
+  el('spBoard').textContent='Chargement…'
+  try{
+   const data=await rpc(period)
+   if(request===id)display(data)
+  }catch{
+   if(request===id)el('spBoard').textContent='Classement indisponible. Retouchez la période pour réessayer.'
+  }
+ }
+ for(const button of el('spTabs').children)button.onclick=()=>{period=button.value;board()}
+ function layout(){
+  if(!session)return null
+  const {n,places,chips}=session.board
+  return {n,piles:places.map((nums,i)=>({b:bets.find(b=>b.nums.join()===nums.join()),k:chips[i]}))}
+ }
+ async function validate(){
+  const id=epoch,guess=Number(payments[0].input.value),attempt=hits+errors
+  waiting=true
+  payments[0].input.disabled=true
+  payments[0].message.textContent='Validation…'
+  try{
+   const data=await rpc('answer',{ticket:session.ticket,attempt,guess})
+   if(epoch!==id)return
+   const correct=data.hits>hits
+   session=data
+   hits=data.hits
+   errors=data.errors
+   end=performance.now()+data.ms
+   payments[0].input.disabled=false
+   if(correct){
+    answerFeedback(true,hits===3||hits===6)
+    round()
+   }else if(data.ms>0)mistake()
+  }catch{
+   if(epoch!==id)return
+   payments[0].input.disabled=false
+   payments[0].message.textContent='Connexion perdue · Réessayez'
+  }finally{
+   if(epoch===id){waiting=false;update()}
+  }
+ }
+ function mistake(){
+  answerFeedback(false)
+  payments[0].form.className='wrong'
+  payments[0].message.textContent='−5 s · Réessayez'
+  payments[0].input.value=''
+ }
+ function show(done){
+  status.textContent=''
+  play.disabled=false
+  if(done){
+
+   el('spPrivacy').textContent=!hits?'Il faut au moins une bonne réponse pour enregistrer un score.':'En enregistrant, vous publiez votre pseudo et votre score. Utilisez un pseudonyme.'
+   save.querySelector('button').disabled=false
+  }
+  el('spIntro').hidden=done
+  el('spEnd').hidden=!done
+  el('spStart').textContent=done?'Rejouer':'Démarrer'
+  el('spTitle').textContent=done?'Temps écoulé':'Challenge 104'
+  if(done){
+   el('spSummary').textContent='✓ '+hits+' corrects · ✗ '+errors+' erreurs · '+time(result.seconds)
+   save.hidden=!hits
+   save.reset()
+  }
+  board()
+  panel.showModal()
+  panel.scrollTop=0
+ }
+ function stop(){
+  epoch++;session=null;waiting=false
+  running=false
+  clearInterval(tick)
+  clock.hidden=true
+  page.hidden=true
+  el('home').hidden=false
+  page.querySelector('header span').textContent='Calcul des paiements'
+  page.classList.remove('timed')
+  payments.forEach((p,i)=>p.form.hidden=free.hidden[i])
+  payments[0].form.parentElement.style.setProperty('--columns',free.columns)
+  returnRound=free.returnRound
+  if(free.saved)restore(free.saved)
+  else felt.replaceChildren()
+  backButton.disabled=free.disabled
+
+ }
+ function update(){
+  if(!running)return
+  const now=performance.now()
+  if(now>=end){
+   if(waiting)return
+   result={hits,errors,ticket:session?.ticket,seconds:session?.seconds??Math.ceil((end-start)/1000)}
+   stop()
+   show(true)
+   return
+  }
+  clock.firstChild.textContent=time(Math.ceil((end-now)/1000))
+  clock.lastChild.textContent='✓ '+hits+' · '+({1:'Novice',3:'Intermédiaire',5:'Avancé'})[level()]
+  clock.classList.toggle('urgent',end-now<=10000)
+ }
+ function submit(){
+  if(!waiting&&session&&performance.now()<end)return validate()
+  update()
+ }
+ btn.onclick=()=>{if(running){stop();show(false)}}
+ panel.onclose=()=>{
+  if(!running&&!panel.open&&location.hash==='#defi')location.hash='#exercices'
+ }
+ el('spClose').onclick=()=>panel.close()
+ play.onclick=async()=>{
+  const id=++epoch
+  play.disabled=true
+  {
+   status.textContent='Connexion au serveur…'
+   try{
+    const data=await rpc('start')
+    if(epoch!==id||!panel.open)return
+    session=data
+   }catch{
+    if(epoch!==id)return
+    status.textContent='Serveur indisponible. Vérifiez votre connexion et réessayez.'
+    play.disabled=false
+    return
+   }
+  }
+  panel.close()
+  el('home').hidden=true
+  page.hidden=false
+  page.querySelector('header span').textContent='Challenge 104'
+  window.scrollTo(0,0)
+  const row=payments[0].form.parentElement
+  free={saved:felt.innerHTML?snapshot():null,hidden:payments.map(p=>p.form.hidden),columns:row.style.getPropertyValue('--columns'),returnRound,disabled:backButton.disabled}
+  returnRound=null
+  running=true
+  hits=errors=0
+  payments.forEach((p,i)=>p.form.hidden=i!==0)
+  row.style.setProperty('--columns',1)
+  page.classList.add('timed')
+
+  clock.hidden=false
+  round()
+  start=performance.now()
+  end=start+session.ms
+  tick=setInterval(update,100)
+  update()
+ }
+ save.onsubmit=async e=>{
+  e.preventDefault()
+  const name=save.querySelector('input').value.trim()
+  if(!name||!result)return
+  if(result.ticket){
+   const current=result,button=save.querySelector('button')
+   button.disabled=true
+   status.textContent='Enregistrement…'
+   try{
+    await rpc('save',{ticket:current.ticket,pseudo:name})
+    if(result!==current||!panel.open)return
+    result=null
+    save.hidden=true
+    el('spPrivacy').textContent=''
+    status.textContent='Score enregistré · '+name
+    board()
+   }catch{
+    if(result===current)status.textContent='Échec de l’enregistrement. Réessayez.'
+   }finally{button.disabled=false}
+   return
+  }
+ }
+ return {open(){period='day';show(false)},get running(){return running},layout,level,submit,leave(){if(running)stop();if(panel.open)panel.close()}}
+})()
