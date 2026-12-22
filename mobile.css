@@ -2,25 +2,25 @@ button,input{touch-action:manipulation}
 #atelierIntro{
  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;cursor:pointer;
  background:radial-gradient(ellipse at center,#103c33,#071918 70%);
- align-content:center;animation:introExit .42s ease-in 2.6s forwards
+ align-content:center;animation:introExit .42s ease-in 3.38s forwards
 }
 #atelierIntro svg{width:min(33vmin,205px,43vh);overflow:visible}
 #atelierIntro span{
  font:500 clamp(13px,3vmin,19px)/1.3 Arial,sans-serif;
  color:#fff6df;letter-spacing:.18em;padding-left:.18em;white-space:nowrap;
- animation:introText .45s ease-out .75s both
+ animation:introText .45s ease-out 1.95s both
 }
 #atelierIntro span:nth-of-type(2){
  font-size:clamp(32px,8vmin,58px);font-weight:600;letter-spacing:.11em;padding-left:.11em;
- animation-delay:.9s
+ animation-delay:2.1s
 }
 #atelierIntro span:last-child{
  font-size:clamp(10px,2.6vmin,16px);letter-spacing:.1em;padding-left:.1em;color:#edce92;
- animation-delay:1.05s
+ animation-delay:2.25s
 }
 @keyframes introText{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-#atelierIntro path:first-child{animation:introLetter .85s cubic-bezier(.22,.7,.2,1) both}
-#atelierIntro path:last-child{transform-box:fill-box;transform-origin:center;animation:introStar .68s ease-out .55s both}
+#atelierIntro .introMark path:first-child{animation:introLetter .85s cubic-bezier(.22,.7,.2,1) 1.22s both}
+#atelierIntro .introMark path:last-child{transform-box:fill-box;transform-origin:center;animation:introStar .68s ease-out 1.65s both}
 @keyframes introLetter{
  from{clip-path:inset(0 0 100% 0);opacity:0}
  to{clip-path:inset(0);opacity:1}
