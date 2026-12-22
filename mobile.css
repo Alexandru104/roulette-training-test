@@ -796,33 +796,17 @@ button,input{touch-action:manipulation}
 }
 
 /* Vue depuis l'autre côté du tapis */
-.preferences{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.preferences #soundToggle{margin:0 0 0 auto}
-#perspective{display:flex;gap:2px;background:#102527;border:1px solid #375455;border-radius:24px;padding:2px}
-#perspective button{background:transparent;color:#e5efea;border:0;border-radius:22px;min-height:44px;padding:4px 20px;font-size:15px}
-#perspective button[aria-pressed=true]{background:#efce91;color:#112225;font-weight:700}
-@media(max-width:660px),(orientation:landscape) and (max-width:950px) and (max-height:600px){
- .library .preferences{margin:0}
- .library .preferences #soundToggle{margin-left:auto}
-}
-@media(max-width:660px) and (orientation:portrait){
- .library h1,.library .preferences{grid-column:1/-1}
- .library{row-gap:clamp(7px,1.3svh,12px);margin-top:12px}
- #perspective{flex:1}
- #perspective button{flex:1;padding-inline:5px}
-}
 @media(orientation:landscape) and (max-width:950px) and (max-height:600px){
- #perspective button{padding-inline:10px;font-size:14px}
- .library .preferences #soundToggle{width:44px;justify-content:center;padding:0}
+ .library #soundToggle{width:44px;justify-content:center;padding:0}
  #soundToggle span{display:none}
  .library h1{font-size:clamp(19px,4.7vw,32px)}
 }
-.dealer :is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack){transform:rotate(180deg)}
-.dealer :is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack) :is(.trackLogo,.pile){
+:is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack){transform:rotate(180deg)}
+:is(#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track,#seriesTrack,#liveTrack) :is(.trackLogo,.pile){
  transform-box:fill-box;transform-origin:center;transform:rotate(180deg)
 }
 /* La base de chaque pile reste au centre de la station. */
-.dealer :is(#felt,#picTable,#seriesFelt,#liveBoard) .pile{transform-origin:50% calc(100% - 17px)}
+:is(#felt,#picTable,#seriesFelt,#liveBoard) .pile{transform-origin:50% calc(100% - 17px)}
 
-.dealer #seriesZones{direction:rtl}
-.dealer #seriesZones button{direction:ltr}
+#seriesZones{direction:rtl}
+#seriesZones button{direction:ltr}

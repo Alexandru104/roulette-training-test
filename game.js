@@ -3,10 +3,8 @@ const playingSurfaces='#felt,#picTable,#orderBoard,#seriesFelt,#liveBoard,#track
 // Safari peut décaler les textes SVG si leur pivot dépend de transform-box.
 // Utiliser les coordonnées du tapis, y compris pour les montants dans un groupe.
 function orientLabels(svg){
- const dealer=document.documentElement.classList.contains('dealer')
  for(const text of svg.querySelectorAll('text')){
   if(text.closest('.pile'))continue
-  if(!dealer){text.removeAttribute('transform');continue}
   const x=Number(text.getAttribute('x'))
   const y=Number(text.getAttribute('y'))-parseFloat(text.style.fontSize)*.34
   text.setAttribute('transform','rotate(180 '+x+' '+y+')')
@@ -17,29 +15,8 @@ function drawSurface(svg,markup){
  if(svg.matches(playingSurfaces))orientLabels(svg)
 }
 function viewCoord(value,extent=1120){
- return document.documentElement.classList.contains('dealer')?extent-value:value
+ return extent-value
 }
-;(()=>{
- const options=document.querySelectorAll('#perspective button')
- function select(view){
-  const dealer=view==='croupier'
-  document.documentElement.classList.toggle('dealer',dealer)
-  document.querySelectorAll(playingSurfaces).forEach(orientLabels)
-  for(const button of options)button.setAttribute('aria-pressed',String(button.dataset.view===view))
-  for(const [ovalId,tableId] of [['oval','scroll'],['seriesOval','seriesScroll'],['liveOval','liveScroll']]){
-   const oval=document.getElementById(ovalId),table=document.getElementById(tableId)
-   if(dealer)table.after(oval)
-   else table.before(oval)
-  }
- }
- let initial='joueur'
- try{if(localStorage.getItem('rouletteView')==='croupier')initial='croupier'}catch{}
- select(initial)
- for(const button of options)button.onclick=()=>{
-  select(button.dataset.view)
-  try{localStorage.setItem('rouletteView',button.dataset.view)}catch{}
- }
-})()
 const answerFeedback=(()=>{
  const toggle=document.getElementById('soundToggle')
  const glow=document.getElementById('answerGlow')
@@ -409,7 +386,7 @@ function focusWinner(zoom=phoneLayout.matches){
  const n=Number(winner.textContent)
  const compact=zoom&&phoneLayout.matches
  // Laisser de la place au sommet des piles sur la ligne des transversales.
- const offset=compact&&document.documentElement.classList.contains('dealer')?6:0
+ const offset=compact?6:0
  let top=compact?38+offset:0,bottom=compact?294+offset:390
  // A short landscape viewport can omit a distant row only if it has no chips.
  if(compact&&matchMedia('(orientation:landscape) and (max-height:600px)').matches&&n){
