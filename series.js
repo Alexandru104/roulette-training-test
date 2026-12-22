@@ -153,7 +153,13 @@ const seriesGroups=[
  const icon=document.getElementById('seriesIcon')
  icon.setAttribute('viewBox','0 -4 479 164')
  race(null,icon,groups[0].name)
+ icon.querySelectorAll('.trackLogo').forEach(logo=>logo.remove())
  icon.querySelectorAll('text').forEach(t=>{
   if(t.textContent===groups[1].name||t.textContent===groups[2].name)t.remove()
+  if(t.textContent===groups[0].name){
+   t.setAttribute('x',258)
+   t.setAttribute('y',87)
+   t.style.fontSize='27px'
+  }
  })
 })()

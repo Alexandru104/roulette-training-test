@@ -236,6 +236,24 @@ function stacks(levelValue,pool){
  return piles
 }
 let enabled=new Set([0,1,2,3,4])
+// Une sélection vide garde le tirage libre. Le filtre vise uniquement le gagnant.
+let selectedWinners=[],winnerBag=[]
+function nextWinner(numbers){
+ if(!selectedWinners.length)return numbers[randomInt(0,numbers.length-1)]
+ if(!winnerBag.length){
+  winnerBag=[...selectedWinners]
+  for(let i=winnerBag.length-1;i>0;i--){
+   const j=randomInt(0,i)
+   ;[winnerBag[i],winnerBag[j]]=[winnerBag[j],winnerBag[i]]
+  }
+  const last=winnerBag.length-1
+  if(last>0&&winnerBag[last]===Number(winner.textContent)){
+   const j=randomInt(0,last-1)
+   ;[winnerBag[last],winnerBag[j]]=[winnerBag[j],winnerBag[last]]
+  }
+ }
+ return winnerBag.pop()
+}
 function eligible(types=enabled,minimum=difficulty[savedLevel][0]){
  const allowed=bets.filter(b=>types.has(family[b.name]))
  const numbers=Array.from(new Set(allowed.flatMap(b=>b.nums))).filter(n=>capacity(allowed.filter(b=>b.nums.includes(n)))>=minimum)
@@ -282,7 +300,7 @@ function round(){
  if(felt.innerHTML){lastRound=snapshot();backButton.disabled=false}
 
  const {allowed,numbers}=eligible()
- let n=numbers[randomInt(0,numbers.length-1)],pool=allowed.filter(b=>b.nums.includes(n)),s=base
+ let n=nextWinner(numbers),pool=allowed.filter(b=>b.nums.includes(n)),s=base
  winner.textContent=n;winner.style.background=color(n);sector.textContent=zone(wheel.indexOf(n));race(n)
  const pos=bets.find(b=>b.nums.length===1&&b.nums[0]===n);s+=n===0?zeroCell(true):rect(pos.x-36,pos.y-35,72,70,'none','#ffda72',5)
  total=0
@@ -435,11 +453,71 @@ function updateFilters(){
  filters.forEach(f=>f.disabled=count===1&&f.checked)
 }
 filters.forEach(f=>f.onchange=updateFilters)
+const picker=document.getElementById('numberPanel')
+const gridNumbers=document.getElementById('numberGrid')
+const chooseNumbers=document.getElementById('chooseNumbers')
+const numberSummary=document.getElementById('numberSummary')
+let draftWinners=[],picks=new Set()
+function updateNumberPanel(){
+ for(const button of gridNumbers.querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(picks.has(Number(button.value))))
+ }
+ const all=!picks.size||picks.size===37
+ document.getElementById('numberCount').textContent=all?'Tous les numéros':picks.size+' / 37'
+ document.getElementById('confirmNumbers').textContent=all?'Utiliser tous les numéros':'Valider la sélection'
+ document.getElementById('clearNumbers').disabled=!picks.size
+}
+function numberButton(n){
+ const button=document.createElement('button')
+ button.type='button'
+ button.value=button.textContent=String(n)
+ button.style.backgroundColor=color(n)
+ button.onclick=()=>{
+  if(picks.has(n))picks.delete(n)
+  else picks.add(n)
+  updateNumberPanel()
+ }
+ return button
+}
+for(const start of [34,16]){
+ const half=document.createElement('div')
+ for(let row=0;row<3;row++){
+  for(let col=0;col<6;col++)half.append(numberButton(start+row-3*col))
+ }
+ gridNumbers.append(half)
+}
+gridNumbers.append(numberButton(0))
+function toggleNumberPanel(open){
+ picker.hidden=!open
+ menu.classList.toggle('choosing',open)
+ menu.setAttribute('aria-labelledby',open?'numberTitle':'difficultyTitle')
+ menu.scrollTop=0
+ if(open){
+  picks=new Set(draftWinners)
+  updateNumberPanel()
+  document.getElementById('cancelNumbers').focus()
+ }else{
+  numberSummary.textContent=draftWinners.length?draftWinners.join(' · '):'Tous les numéros'
+  if(menu.open)chooseNumbers.focus()
+ }
+}
+chooseNumbers.onclick=()=>toggleNumberPanel(true)
+document.getElementById('cancelNumbers').onclick=()=>toggleNumberPanel(false)
+document.getElementById('clearNumbers').onclick=()=>{picks.clear();updateNumberPanel()}
+document.getElementById('confirmNumbers').onclick=()=>{
+ draftWinners=picks.size===37?[]:[...picks].sort((a,b)=>a-b)
+ clearLimitError()
+ toggleNumberPanel(false)
+}
+menu.addEventListener('cancel',e=>{
+ if(!picker.hidden){e.preventDefault();toggleNumberPanel(false)}
+})
 menu.querySelector('form').onsubmit=e=>{
  e.preventDefault()
  const types=new Set(filters.filter(f=>f.checked).map(f=>Number(f.value)))
  const minimum=level.value==='custom'?lowCount.valueAsNumber:difficulty[level.value][0]
- if(!eligible(types,minimum).numbers.length){
+ const {numbers}=eligible(types,minimum)
+ if(!numbers.length){
   const allowed=eligible(types,1).allowed
   const max=Math.max(...wheel.map(n=>capacity(allowed.filter(b=>b.nums.includes(n)))))
   const error=document.getElementById('limitError')
@@ -447,9 +525,26 @@ menu.querySelector('form').onsubmit=e=>{
   error.scrollIntoView({block:'nearest'})
   return
  }
+ const unavailable=draftWinners.filter(n=>!numbers.includes(n))
+ if(unavailable.length){
+  const error=document.getElementById('limitError')
+  error.textContent='Numéros incompatibles avec ces paris ou ce minimum : '+unavailable.join(', ')+'. Modifiez la sélection ou les paramètres.'
+  error.scrollIntoView({block:'nearest'})
+  return
+ }
+ const changedNumbers=selectedWinners.join()!==draftWinners.join()
+ if(changedNumbers){
+  selectedWinners=[...draftWinners]
+  winnerBag=[]
+  returnRound=lastRound=null
+  backButton.disabled=true
+  felt.innerHTML=''
+ }else if(returnRound){
+  restore(returnRound)
+  returnRound=null
+ }
  savedLevel=level.value
  if(savedLevel==='custom')difficulty.custom=[lowCount.valueAsNumber,highCount.valueAsNumber]
- if(returnRound){restore(returnRound);returnRound=null}
  enabled=types
  applyValues()
  menu.close()
@@ -458,6 +553,8 @@ menu.querySelector('form').onsubmit=e=>{
 function clearLimitError(){document.getElementById('limitError').textContent=''}
 menu.addEventListener('input',clearLimitError)
 menu.onclose=()=>{
+ draftWinners=[...selectedWinners]
+ toggleNumberPanel(false)
  clearLimitError()
  valueOptions.forEach((item,i)=>item.checked=!payments[i+1].form.hidden)
  level.value=savedLevel
