@@ -463,7 +463,8 @@ function zoomNumbers(on){
  numberViewport.classList.toggle('magnified',on)
  if(on){
   const target=gridNumbers.querySelector('[aria-pressed=true]')||gridNumbers.lastElementChild
-  numberViewport.scrollLeft=target.offsetLeft+(target.offsetWidth-numberViewport.clientWidth)/2
+  const cell=target.getBoundingClientRect(),box=numberViewport.getBoundingClientRect()
+  numberViewport.scrollLeft+=cell.left-box.left+(cell.width-box.width)/2
  }else numberViewport.scrollLeft=0
 }
 numberZoom.onclick=()=>zoomNumbers(!numberViewport.classList.contains('magnified'))
@@ -491,12 +492,12 @@ function numberButton(n){
  }
  return button
 }
-for(const start of [34,16]){
- const half=document.createElement('div')
+for(const start of [34,22,10]){
+ const dozen=document.createElement('div')
  for(let row=0;row<3;row++){
-  for(let col=0;col<6;col++)half.append(numberButton(start+row-3*col))
+  for(let col=0;col<4;col++)dozen.append(numberButton(start+row-3*col))
  }
- gridNumbers.append(half)
+ gridNumbers.append(dozen)
 }
 gridNumbers.append(numberButton(0))
 function toggleNumberPanel(open){
