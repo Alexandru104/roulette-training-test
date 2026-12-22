@@ -455,6 +455,18 @@ function updateFilters(){
 filters.forEach(f=>f.onchange=updateFilters)
 const picker=document.getElementById('numberPanel')
 const gridNumbers=document.getElementById('numberGrid')
+const numberZoom=document.getElementById('numberZoom')
+const numberViewport=document.getElementById('numberViewport')
+function zoomNumbers(on){
+ numberZoom.setAttribute('aria-pressed',String(on))
+ numberZoom.textContent=on?'Zoom −':'Zoom +'
+ numberViewport.classList.toggle('magnified',on)
+ if(on){
+  const target=gridNumbers.querySelector('[aria-pressed=true]')||gridNumbers.lastElementChild
+  numberViewport.scrollLeft=target.offsetLeft+(target.offsetWidth-numberViewport.clientWidth)/2
+ }else numberViewport.scrollLeft=0
+}
+numberZoom.onclick=()=>zoomNumbers(!numberViewport.classList.contains('magnified'))
 const chooseNumbers=document.getElementById('chooseNumbers')
 const numberSummary=document.getElementById('numberSummary')
 let draftWinners=[],picks=new Set()
@@ -493,6 +505,7 @@ function toggleNumberPanel(open){
  menu.setAttribute('aria-labelledby',open?'numberTitle':'difficultyTitle')
  menu.scrollTop=0
  if(open){
+  zoomNumbers(false)
   picks=new Set(draftWinners)
   updateNumberPanel()
   document.getElementById('cancelNumbers').focus()

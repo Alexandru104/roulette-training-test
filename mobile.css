@@ -834,8 +834,21 @@ button,input{touch-action:manipulation}
 #clearNumbers,#cancelNumbers{background:transparent;border:0;color:#ffdc91;padding:6px}
 #cancelNumbers{font-size:24px;width:44px}
 #confirmNumbers{width:100%;background:#efca85;color:#112728;font-weight:650}
-@media(max-width:650px){
- #numberGrid{grid-template-columns:1fr;gap:8px}
- #numberGrid>button{border-radius:9px}
- #numberGrid>button[aria-pressed=true]::after{top:7px;right:8px}
+#numberViewport{overflow-x:auto;overscroll-behavior-x:contain;position:relative;scrollbar-color:#d4b377 #102322}
+#numberZoom{display:none;white-space:nowrap;font-size:14px;color:#ffdc91;padding:0 10px}
+#numberGrid{grid-template-columns:repeat(2,minmax(0,6fr)) minmax(0,1fr)}
+#numberGrid button{min-width:0;touch-action:manipulation}
+@media(max-width:680px){
+ #menu.choosing{padding:9px}
+ #numberZoom{display:block}
+ .numberHelp{margin:2px 0 12px}
+ #numberPanel p{margin:0;font-size:13px}
+ #numberGrid,#numberGrid>div{gap:1px}
+ #numberGrid button{font-size:clamp(12px,3.55vw,18px);border-radius:3px;border:0}
+ #numberGrid>button{border-radius:0 100% 100% 0 / 0 50% 50% 0}
+ #numberGrid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdc72}
+ #numberGrid button[aria-pressed=true]::after{width:5px;height:5px;top:4px;right:calc(50% - 2.5px)}
+ #numberGrid>button[aria-pressed=true]::after{top:16%}
+ #numberViewport.magnified #numberGrid{min-width:700px}
+ #numberViewport.magnified button{font-size:19px;min-height:54px}
 }
