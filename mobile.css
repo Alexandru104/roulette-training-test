@@ -852,3 +852,43 @@ button,input{touch-action:manipulation}
  #numberViewport.magnified #numberGrid{min-width:700px}
  #numberViewport.magnified button{font-size:19px;min-height:54px}
 }
+
+/* Série de dix manches */
+.streakBadge{color:#f4d695;background:#1a332f;border:1px solid #546655;border-radius:20px;padding:4px 9px;font:600 13px/1.2 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(#exercise,#calls) header{gap:6px}
+.streakPanel:not([hidden]){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 16px;max-width:560px;margin:12px auto;padding:18px;border:1px solid #b99a5c;border-radius:18px;background:radial-gradient(ellipse at top left,#205647,#102c29 75%);box-shadow:0 6px 22px #0003}
+.streakMedal{display:flex;align-items:baseline;justify-content:center;padding-top:13px;width:62px;height:62px;border:1px solid #f1d594;box-shadow:inset 0 0 0 4px #163c34,inset 0 0 0 5px #b69a61;color:#ffe5a7;border-radius:50%;font:26px Georgia,serif}
+.streakMedal small{font:13px system-ui;color:#ecd299}
+.streakPanel b{font:26px Georgia,serif;color:#ffdfa0}
+.streakPanel p{margin:4px 0 0;font:14px/1.4 system-ui;color:#e3f2ea}
+.streakActions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.streakActions button{flex:1 1 auto;padding:9px;min-height:44px;font:600 14px system-ui;background:#122d29;border-color:#587973}
+.streakActions button:nth-child(2),.streakActions button:first-child:has(+[hidden]){background:#efce91;color:#162721;border-color:#efce91}
+.streakActions button.stayAlways{flex-basis:100%;background:transparent;border:0;color:#e4d7b8;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.streakActions button[hidden]{display:none}
+.celebrating header{float:none!important}
+.celebrating .streakBadge{display:none}
+.streakActions button:focus:not(:focus-visible){outline:none}
+#exercise.celebrating header button,#exercise.celebrating .roundNav,#exercise.celebrating #pad,#calls.celebrating .liveTools,#calls.celebrating .tableUnit,#calls.celebrating #liveLevel{display:none}
+#exercise.celebrating main{display:block}
+#calls.celebrating .liveHeading{position:static;transform:none}
+@media(prefers-reduced-motion:no-preference){
+ .streakPanel:not([hidden]){animation:streakIn .38s ease-out}
+ @keyframes streakIn{from{opacity:0;transform:translateY(-7px)}}
+}
+@media(max-width:480px){
+ .streakPanel:not([hidden]){padding:14px;gap:12px}
+ .streakActions button{flex-basis:100%}
+ .streakBadge{padding:4px 6px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #exercise:not(.celebrating) .streakBadge{padding:4px 5px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #calls:not(.celebrating) .streakBadge{margin-right:auto}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:740px){
+ :is(#calls,#exercise):not(.celebrating) header a{font-size:0;min-width:36px;justify-content:center}
+ :is(#calls,#exercise):not(.celebrating) header a::before{content:"←";font-size:21px}
+ #calls:not(.celebrating) .liveHeading{gap:4px}
+}

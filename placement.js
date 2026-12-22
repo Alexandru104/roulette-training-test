@@ -7,6 +7,10 @@
  const expected=new Map(),placed=new Map(),moves=[]
  const board=ui('Board')
  let previous=null,locked=false,advanceTimer
+ const streak=createStreak('calls',promote=>{
+  if(promote)ui('Level').selectedIndex++
+  start(generate())
+ })
  const units=group=>group.positions.reduce((sum,[,qty])=>sum+qty,0)
  const novice=[[1,2,4,6,8,10],[1,2,4,6,8],[1,2,4,6,8,10]]
  function take(list){return list.splice(randomInt(0,list.length-1),1)[0]}
@@ -63,6 +67,7 @@
  }
  function start({index,winner,stake,neighbors}){
   clearTimeout(advanceTimer)
+  streak.begin()
   currentRound={index,winner,stake,neighbors}
   document.querySelector('.liveHeading h2').textContent='Où placer les jetons de '+unit+' € ?'
   previous=index
@@ -154,7 +159,7 @@
   if(locked)return
   showing=!showing
   render()
-  if(showing)centerView()
+  if(showing){streak.assist();centerView()}
  }
  function change(e){
   const key=e.target.dataset.spot
@@ -179,19 +184,23 @@
  ui('Check').onclick=()=>{
   if(locked)return
   const ok=placed.size===expected.size&&Array.from(expected).every(([key,k])=>placed.get(key)===k)
-  answerFeedback(ok)
+  if(!ok)streak.miss()
+  const level=ui('Level').value
+  const milestone=ok&&streak.complete(level,['intermédiaire','avancé'][level])
+  answerFeedback(ok,milestone)
   result.textContent=ok?'Correct !':'Incorrect · Réessayez'
   if(ok){
    locked=true
    ui('Hint').disabled=ui('Check').disabled=ui('Undo').disabled=ui('Reset').disabled=true
-   advanceTimer=setTimeout(()=>start(generate()),1100)
+   if(!milestone)advanceTimer=setTimeout(()=>start(generate()),1100)
   }
   result.style.color=ok?'#78efaa':'#ff9194'
  }
  ui('Skip').onclick=()=>start(generate())
- ui('Level').onchange=()=>start(generate())
+ ui('Level').onchange=()=>{streak.reset();start(generate())}
  unitMenu.addEventListener('change',()=>{
   const old=unit
+  streak.reset()
   unit=Number(unitMenu.value)
   const {index,winner,stake,neighbors}=currentRound
   start({index,winner,stake:stake/old*unit,neighbors:neighbors.map(([n,cash])=>[n,cash/old*unit])})

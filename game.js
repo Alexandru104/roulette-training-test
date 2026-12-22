@@ -35,7 +35,7 @@ const answerFeedback=(()=>{
   update()
   try{localStorage.setItem('rouletteSound',enabled?'on':'off')}catch{}
  }
- return correct=>{
+ return (correct,milestone=false)=>{
   if(glow.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    pulse?.cancel()
    glow.style.color=correct?'#38ec94':'#ff5263'
@@ -56,11 +56,85 @@ const answerFeedback=(()=>{
     osc.start(start)
     osc.stop(start+duration)
    }
-   if(correct){tone(660,now,.13);tone(880,now+.08,.17)}
+   if(milestone){
+    tone(523.25,now,.38);tone(659.25,now+.09,.42)
+    tone(783.99,now+.18,.48);tone(1046.5,now+.29,.62)
+   }else if(correct){tone(660,now,.13);tone(880,now+.08,.17)}
    else tone(294,now,.2)
   }catch{}
  }
 })()
+function createStreak(page,onContinue){
+ const root=document.getElementById(page)
+ const badge=document.createElement('i')
+ badge.className='streakBadge'
+ root.querySelector('header a').after(badge)
+ const panel=document.createElement('div')
+ panel.className='streakPanel'
+ panel.hidden=true
+ panel.innerHTML=`<div class="streakMedal">10<small>/10</small></div>
+  <div role="status"><b>Félicitations !</b><p></p></div>
+  <div class="streakActions"><button type="button">Continuer</button><button type="button"></button>
+  <button type="button" class="stayAlways">Rester et ne plus me demander</button></div>`
+ root.querySelector('header').after(panel)
+ const [stay,advance,always]=panel.querySelectorAll('button')
+ const muted=new Set()
+ let promptKey
+ let count=0,clean=true,completed=false
+ function update(){
+  badge.textContent=(count%10|| (count?10:0))+'/10'
+  badge.title='Manches réussies sans erreur : '+count
+  badge.setAttribute('aria-label',badge.title)
+ }
+ function close(){
+  panel.hidden=true
+  root.classList.remove('celebrating')
+ }
+ function reset(){count=0;update();close()}
+ function begin(){
+  close();clean=true;completed=false
+  if(count&&count%10===0)badge.textContent='0/10'
+ }
+ function miss(){clean=false;reset()}
+ function complete(level,next){
+  if(completed||!clean)return false
+  completed=true
+  count++
+  update()
+  const key='rouletteBest-'+page+'-'+level
+  let best=count
+  try{
+   best=Math.max(Number(localStorage.getItem(key))||0,count)
+   localStorage.setItem(key,String(best))
+  }catch{}
+  if(count%10)return false
+  promptKey='rouletteStay:'+new URL('.',document.baseURI).pathname+':'+page+':'+level
+  if(next){
+   try{if(localStorage.getItem(promptKey)==='1')muted.add(promptKey)}catch{}
+   if(muted.has(promptKey))return false
+  }
+  const text=panel.querySelector('p')
+  text.textContent=count+' manches réussies sans erreur.'
+  if(!next)text.textContent+=' Record : '+best+'.'
+  stay.textContent=next?'Rester à ce niveau':'Continuer'
+  advance.hidden=always.hidden=!next
+  if(next)advance.textContent='Passer au niveau '+next+' →'
+  panel.hidden=false
+  root.classList.add('celebrating')
+  panel.scrollIntoView({block:'nearest'})
+  stay.focus({preventScroll:true})
+  return true
+ }
+ stay.onclick=()=>onContinue(false)
+ always.onclick=()=>{
+  muted.add(promptKey)
+  try{localStorage.setItem(promptKey,'1')}catch{}
+  onContinue(false)
+ }
+ advance.onclick=()=>{reset();onContinue(true)}
+ update()
+ return {begin,reset,miss,assist(){clean=false},complete}
+}
 const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
 const color=n=>!n?'#008558':wheel.indexOf(n)%2?'#be2837':'#111b21'
 const zone=i=>i>=11&&i<=22?'Tiers du cylindre':i<=7||i>=28?'Voisins du Zéro':'Orphelins'
@@ -286,6 +360,7 @@ function restore(saved){
 }
 backButton.onclick=()=>{
  if(!lastRound||returnRound)return
+ clearTimeout(timer)
  returnRound=snapshot()
  restore(lastRound)
  backButton.disabled=true
@@ -298,6 +373,7 @@ function round(){
   return
  }
  if(felt.innerHTML){lastRound=snapshot();backButton.disabled=false}
+ calcStreak.begin()
 
  const {allowed,numbers}=eligible()
  let n=nextWinner(numbers),pool=allowed.filter(b=>b.nums.includes(n)),s=base
@@ -330,6 +406,7 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
  const answer=()=>total*Number(form.dataset.unit)
  hint.onclick=()=>{
   if(input.disabled)return
+  if(!returnRound)calcStreak.assist()
   activate(i)
   form.className='revealed'
   message.textContent='Réponse : '+answer().toLocaleString('fr-FR')+(i?' €':' jetons')
@@ -337,8 +414,10 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
  function finish(pass){
   if(input.disabled)return
   const correct=Number(input.value)===answer()
-  if(!pass)answerFeedback(correct)
+  if(pass&&!returnRound)calcStreak.assist()
   if(!pass&&!correct){
+   if(!returnRound)calcStreak.miss()
+   answerFeedback(false)
    form.className='wrong';message.textContent='Réessayez'
    input.focus();input.select()
    return
@@ -349,8 +428,14 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
   message.textContent=pass?'Passé':'Correct';skip.textContent=pass?'Passé':'✓ OK'
   input.disabled=ok.disabled=hint.disabled=skip.disabled=true
   const pending=payments.map((_,d)=>(i+d+1)%payments.length).find(j=>!payments[j].input.disabled)
-  if(pending===undefined){activate(-1);timer=setTimeout(round,1100)}
+  let milestone=false
+  if(pending===undefined){
+   activate(-1)
+   if(!returnRound&&!pass)milestone=calcStreak.complete(savedLevel,calcPromotion()?.name)
+   if(!milestone)timer=setTimeout(round,1100)
+  }
   else activate(pending)
+  if(!pass)answerFeedback(true,milestone)
  }
  input.onfocus=()=>activate(i)
  input.onclick=()=>activate(i)
@@ -436,6 +521,21 @@ applyValues()
 next.onclick=round
 const filters=Array.from(menu.querySelectorAll('.filters input'))
 let savedLevel=level.value
+function calcPromotion(){
+ const target={1:{id:'3',name:'intermédiaire'},3:{id:'5',name:'avancé'}}[savedLevel]
+ if(!target)return
+ const {numbers}=eligible(enabled,difficulty[target.id][0])
+ if(numbers.length&&selectedWinners.every(n=>numbers.includes(n)))return target
+}
+const calcStreak=createStreak('exercise',promote=>{
+ if(promote){
+  savedLevel=level.value=calcPromotion().id
+  lastRound=returnRound=null
+  backButton.disabled=true
+  felt.innerHTML=''
+ }
+ round()
+})
 const rangeBox=document.getElementById('rangeBox')
 const lowCount=document.getElementById('lowCount'),highCount=document.getElementById('highCount')
 function syncRange(){
@@ -546,6 +646,7 @@ menu.querySelector('form').onsubmit=e=>{
   error.scrollIntoView({block:'nearest'})
   return
  }
+ calcStreak.reset()
  const changedNumbers=selectedWinners.join()!==draftWinners.join()
  if(changedNumbers){
   selectedWinners=[...draftWinners]
