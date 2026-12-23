@@ -2,8 +2,7 @@ const homeView=document.getElementById('home')
 const exerciseView=document.getElementById('exercise')
 function showView(){
  sprint.leave()
- if(/^#(jeux|craps(?:-.*)?)$/.test(location.hash))history.replaceState(null,'','#exercices')
-
+ const diceOpen=crapsSchool.route(location.hash)
  const callsOpen=location.hash==='#annonces'
  document.getElementById('calls').hidden=!callsOpen
  if(callsOpen)document.getElementById('calls').dispatchEvent(new Event('exercise-open'))
@@ -14,13 +13,13 @@ function showView(){
  const order=location.hash==='#ordre'
  document.getElementById('orderPage').hidden=!order
  if(order)centerOrder()
- homeView.hidden=callsOpen||playing||picture||order||series
+ homeView.hidden=diceOpen||callsOpen||playing||picture||order||series
  document.getElementById('pictures').hidden=!picture
  if(!picture)clearTimeout(pictureTimer)
  exerciseView.hidden=!playing
  document.title=homeView.hidden?(callsOpen?'Les annonces':series?'Les séries':order?'Ordre de paiement':picture?'Les figures':'Calcul des paiements')+' · Roulette européenne':'Roulette européenne'
-
-
+ if(diceOpen)document.title=crapsSchool.title()+' · Craps'
+ else if(!homeView.hidden)document.title=homeView.querySelector('h1').textContent
  if(!playing){
   if(menu.open)menu.close()
   clearTimeout(timer)
