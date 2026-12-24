@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1618">
-<title>Entraînement croupier</title>
+<title>Roulette européenne</title>
 <style>
 *{box-sizing:border-box}body{background:#0b1618;color:#faf6e8;margin:0 auto;padding:0 3%;max-width:1160px;font:16px system-ui}header,section,form,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #334342;padding:14px 0}strong{letter-spacing:3px;color:#edcb86}button,input,select{background:#203333;color:inherit;border:1px solid #49605e;border-radius:10px;font:inherit;padding:10px;cursor:pointer}button:hover{border-color:#edcb86}section{margin:14px 0}b{font-size:24px}small{color:#b0c6c3}svg{width:100%;display:block;font:bold 23px system-ui;text-anchor:middle;fill:white}#felt{background:radial-gradient(ellipse at top,#12815c,#045039);border:3px solid #bc9658;border-radius:16px;box-shadow:inset 0 0 26px #001c18}#track{max-height:156px;margin:6px auto}input{width:125px;background:#101f22}form button{background:#efca85;color:#162220;font-weight:bold}output{display:block;margin:10px 0;color:#ffe0a5}#score{margin-left:auto}nav{padding:10px 0}dialog{background:#122728;color:white;border:1px solid #527670;border-radius:16px;max-width:min(420px,95vw)}dialog::backdrop{background:#0009}#winner{border:2px solid #f8d38a;border-radius:50%;width:52px;line-height:48px;text-align:center}
 @media(max-width:600px){body{padding:0 2%}section{gap:6px}#score{font-size:13px}#scroll{overflow:auto}#felt{min-width:690px}#track{min-width:760px}#oval{overflow:auto}}
@@ -35,22 +35,19 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 @media(max-width:800px){.payments{grid-template-columns:1fr}.payments form{grid-template-columns:1fr auto auto;padding:9px}.payments label{grid-column:1/3}.payments .skip{grid-row:1;grid-column:3}.payments output:not(:empty){grid-row:3;grid-column:1/-1}.payments output:empty{display:none}}
 .payments .wrong input::selection{background:#61212e;color:#ff9298}</style>
 <link rel="stylesheet" href="mobile.css?v=calcul-25">
-<link rel="stylesheet" href="craps.css?v=5">
 <link rel="stylesheet" href="ambiance.css?v=9">
 
 <div id="home">
 <main class="library">
 <div class="hero">
 <div id="homeWheel" aria-hidden="true"></div>
-<div id="gameHeading"><a href="#jeux" hidden>← Jeux</a><h1>Entraînement croupier</h1></div>
+<h1>Roulette européenne</h1>
 <button id="soundToggle" type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="audible" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="silent" d="M16 9L22 15M16 15L22 9"/></svg><span>Son activé</span></button>
 <div id="progressStrip"></div>
 </div>
 
 
-<div id="gameChoices"></div>
-<div id="crapsChoices" hidden></div>
-<div class="catalog" hidden>
+<div class="catalog">
 <a href="#calcul" id="startCalc">
 <small>EXERCICE 01</small>
 <svg aria-hidden="true" viewBox="0 0 180 148"><rect x="6" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="30" font-size="20" fill="#fff7e8">3</text><rect x="6" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="74" font-size="20" fill="#fff7e8">2</text><rect x="6" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="34" y="118" font-size="20" fill="#fff7e8">1</text><rect x="62" y="8" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="30" font-size="20" fill="#fff7e8">6</text><rect x="62" y="52" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><rect x="64.5" y="54.5" width="51" height="39" stroke="#ffda83" stroke-width="4" fill="none"/><text x="90" y="74" font-size="20" fill="#fff7e8">5</text><rect x="62" y="96" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="90" y="118" font-size="20" fill="#fff7e8">4</text><rect x="118" y="8" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="30" font-size="20" fill="#fff7e8">9</text><rect x="118" y="52" width="56" height="44" fill="#101b21" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="74" font-size="20" fill="#fff7e8">8</text><rect x="118" y="96" width="56" height="44" fill="#ae2638" stroke="#e7dbc0" stroke-width="1.5"/><text x="146" y="118" font-size="20" fill="#fff7e8">7</text><g transform="translate(62 52)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><ellipse cy="0" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><g transform="translate(0 -4)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="2" d="M-4 -3.5 C-3 -8 4 -7 4 -3 C4 0 0 2 -4 6 H4" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(118 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><ellipse cy="0" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><ellipse cy="-4" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><ellipse cy="-8" rx="16" ry="13" fill="#ff91ad" stroke="#5c2536" stroke-width="1.6"/><g transform="translate(0 -12)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="4" d="M2 6 V-6 L-4.5 2.5 H4.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(62 96)"><ellipse cy="4" rx="16" ry="15" fill="#0006"/><g transform="translate(0 0)"><circle r="16" fill="#ff91ad" stroke="#102024" stroke-width="1.7"/><circle r="13.4" stroke="white" fill="none" stroke-dasharray="5.25 5.25" stroke-width="3.6"/><path data-digit="1" d="M-3.5 -4 L0 -6.2 V6 M-3.5 6 H3.5" fill="none" stroke="#08171e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
@@ -64,7 +61,6 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 </div>
 <footer>Créé par Tanasescu Alexandru, <span>chef de table au Club Barrière</span></footer>
 </main></div>
-<div id="diceSchool" hidden></div>
 
 <dialog id="sprintPanel" aria-labelledby="spTitle">
 <button id="spClose" aria-label="Fermer">×</button>
@@ -234,7 +230,7 @@ h3{margin:14px 0 10px}h3 small{font-weight:400}
 
 </main></div>
 <div id="answerGlow" aria-hidden="true"></div>
-<script src="ambiance.js?v=5"></script><script src="game.js?v=tapis-1"></script><script src="pictures.js?v=ambiance-1"></script><script src="order.js?v=ambiance-1"></script><script src="series.js?v=ambiance-1"></script><script src="annonces.js?v=oval-3"></script><script src="placement.js?v=ambiance-1"></script><script src="progress.js?v=8"></script><script src="craps.js?v=5"></script><script src="navigation.js?v=craps-ambiance-1"></script></html>
+<script src="ambiance.js?v=5"></script><script src="game.js?v=tapis-1"></script><script src="pictures.js?v=ambiance-1"></script><script src="order.js?v=ambiance-1"></script><script src="series.js?v=ambiance-1"></script><script src="annonces.js?v=oval-3"></script><script src="placement.js?v=ambiance-1"></script><script src="progress.js?v=8"></script><script src="navigation.js?v=entree-2"></script></html>
 
 
 
