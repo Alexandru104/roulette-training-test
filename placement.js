@@ -116,6 +116,7 @@
   orientLabels(board)
   render()
   centerView()
+  rollBall(track,winner)
  }
  function centerView(){
   const num=Number(document.querySelector('.liveHeading b').textContent)
@@ -159,7 +160,7 @@
   if(locked)return
   showing=!showing
   render()
-  if(showing){streak.assist();centerView()}
+  if(showing){streak.assist();centerView();dealChips(board)}
  }
  function change(e){
   const key=e.target.dataset.spot
@@ -169,6 +170,7 @@
   moves.push(new Map(placed))
   placed.set(key,k)
   render()
+  dropPile(board.querySelectorAll('.liveChips .pile')[[...placed.keys()].indexOf(key)])
  }
  board.onclick=change
  board.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();change(e)}}

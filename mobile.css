@@ -946,3 +946,7 @@ button,input{touch-action:manipulation}
 @media(max-width:740px){#home .library{gap:10px}}
 
 #spIntro .spRules{font-size:clamp(14px,4vw,18px)}#spIntro .spRules strong:last-child{color:#ff9797}.spBonus{margin:12px 0}.spBonus div{display:flex;justify-content:space-between;padding:3px 6px}.spBonus strong{color:#81e7ab}
+
+#exercise.timed #oval{display:none}
+
+#colourTip{clear:both;text-align:center;color:#b8ceca;font-size:13px;line-height:1.4;margin:8px 0 12px}#colourTip strong{color:#efcc88}#exercise.timed #colourTip{display:none}

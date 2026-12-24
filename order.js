@@ -98,13 +98,14 @@ function centerOrder(){
   const name=hit.dataset.color
   if(step>=targets.length||targets.slice(0,step).some(t=>t.color[0]===name))return
   const ok=targets[step].color[0]===name
-  answerFeedback(ok)
+  answerFeedback(ok,false,step)
   status.style.color=ok?'#77efac':'#ff8989'
   if(!ok){errors++;status.textContent='Pas encore · Réessayez';return}
   step++
   if(step===targets.length)scheduleNext()
   status.textContent=step===targets.length?'Terminé · '+(errors?errors+' erreur(s)':'Sans faute !'):'Correct · '+step+' / '+targets.length
   draw()
+  board.querySelector('g[data-color="'+name+'"]')?.classList.add('paid')
  }
  el('Undo').onclick=()=>{
   if(!test||!step)return

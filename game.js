@@ -20,48 +20,29 @@ function viewCoord(value,extent=1120){
 const answerFeedback=(()=>{
  const toggle=document.getElementById('soundToggle')
  const glow=document.getElementById('answerGlow')
- let enabled=true,audio,pulse
- try{enabled=localStorage.getItem('rouletteSound')!=='off'}catch{}
+ let pulse
  function update(){
-  const caption=enabled?'Son activé':'Son coupé'
+  const caption=tableSound.enabled?'Son activé':'Son coupé'
   toggle.querySelector('span').textContent=caption
   toggle.setAttribute('aria-label',caption)
   toggle.title=caption
-  toggle.setAttribute('aria-pressed',String(enabled))
+  toggle.setAttribute('aria-pressed',String(tableSound.enabled))
  }
  update()
  toggle.onclick=()=>{
-  enabled=!enabled
+  tableSound.toggle()
   update()
-  try{localStorage.setItem('rouletteSound',enabled?'on':'off')}catch{}
  }
- return (correct,milestone=false)=>{
+ return (correct,milestone=false,step=0)=>{
+  progress.record(correct)
   if(glow.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    pulse?.cancel()
    glow.style.color=correct?'#38ec94':'#ff5263'
    pulse=glow.animate([{opacity:0},{opacity:.38,offset:.22},{opacity:0}],420)
   }
-  if(!enabled)return
-  try{
-   audio??=new (window.AudioContext||window.webkitAudioContext)()
-   if(audio.state!=='running')audio.resume().catch(()=>{})
-   const now=audio.currentTime
-   function tone(hz,start,duration){
-    const osc=audio.createOscillator(),volume=audio.createGain()
-    osc.frequency.value=hz
-    volume.gain.setValueAtTime(0,start)
-    volume.gain.linearRampToValueAtTime(.026,start+.014)
-    volume.gain.exponentialRampToValueAtTime(.0001,start+duration)
-    osc.connect(volume).connect(audio.destination)
-    osc.start(start)
-    osc.stop(start+duration)
-   }
-   if(milestone){
-    tone(523.25,now,.38);tone(659.25,now+.09,.42)
-    tone(783.99,now+.18,.48);tone(1046.5,now+.29,.62)
-   }else if(correct){tone(660,now,.13);tone(880,now+.08,.17)}
-   else tone(294,now,.2)
-  }catch{}
+  if(milestone)tableSound.milestone()
+  else if(correct)tableSound.correct(step)
+  else tableSound.wrong()
  }
 })()
 function createStreak(page,onContinue){
@@ -85,6 +66,7 @@ function createStreak(page,onContinue){
   badge.textContent=(count%10|| (count?10:0))+'/10'
   badge.title='Manches réussies sans erreur : '+count
   badge.setAttribute('aria-label',badge.title)
+  badge.style.setProperty('--done',count%10||(count?10:0))
  }
  function close(){
   panel.hidden=true
@@ -93,7 +75,7 @@ function createStreak(page,onContinue){
  function reset(){count=0;update();close()}
  function begin(){
   close();clean=true;completed=false
-  if(count&&count%10===0)badge.textContent='0/10'
+  if(count&&count%10===0){badge.textContent='0/10';badge.style.setProperty('--done',0)}
  }
  function miss(){clean=false;reset()}
  function complete(level,next){
@@ -101,6 +83,7 @@ function createStreak(page,onContinue){
   completed=true
   count++
   update()
+  nudge(badge,'pop')
   const key='rouletteBest-'+page+'-'+level
   let best=count
   try{
@@ -123,6 +106,7 @@ function createStreak(page,onContinue){
   root.classList.add('celebrating')
   panel.scrollIntoView({block:'nearest'})
   stay.focus({preventScroll:true})
+  chipBurst(panel.querySelector('.streakMedal'))
   return true
  }
  stay.onclick=()=>onContinue(false)
@@ -221,6 +205,8 @@ function race(n,target=track,seriesName=null,overlay=null){
   s+=label(cx,78,name,20,on?gold:'white')
  }
  drawSurface(target,s+highlight+(overlay?overlay(point):""))
+ target.trackPoint=point
+ if(idx>=0&&target.matches('#track,#liveTrack'))target.insertAdjacentHTML('beforeend',ballMarkup(point(idx,restingBall)))
  if(target===track||target.id==='seriesTrack'){
   target.dataset.focusX=idx>=0?point(idx)[0]:[275,588,850][[zone(0),zone(8),zone(11)].indexOf(selected)]
   centerTrack(target)
@@ -310,8 +296,10 @@ function stacks(levelValue,pool){
  return piles
 }
 let enabled=new Set([0,1,2,3,4])
-// Une sélection vide garde le tirage libre. Le filtre vise uniquement le gagnant.
-let selectedWinners=[],winnerBag=[]
+// Par défaut, la première douzaine. Une sélection vide garde le tirage libre.
+// Le filtre vise uniquement le gagnant.
+const firstDozen=Array.from({length:12},(_,i)=>i+1)
+let selectedWinners=[...firstDozen],winnerBag=[]
 function nextWinner(numbers){
  if(!selectedWinners.length)return numbers[randomInt(0,numbers.length-1)]
  if(!winnerBag.length){
@@ -334,9 +322,23 @@ function eligible(types=enabled,minimum=difficulty[savedLevel][0]){
  return {allowed,numbers}
 }
 let lastRound=null,returnRound=null
+let roundPiles=[]
+const calcDetail=document.getElementById('calcDetail')
+const payNames={35:'Plein',17:'Cheval',11:'Transversale',8:'Carré',5:'Sixain'}
+// Le raisonnement du croupier : regrouper par rapport, additionner, puis convertir.
+function explain(unit){
+ const terms=Object.keys(payNames).map(Number).sort((a,b)=>b-a).flatMap(pay=>{
+  const count=roundPiles.reduce((sum,p)=>sum+(p.pay===pay?p.k:0),0)
+  return count?['<span><small>'+payNames[pay]+'</small>'+count+' × '+pay+' = <b>'+count*pay+'</b></span>']:[]
+ })
+ const money=n=>n.toLocaleString('fr-FR')
+ calcDetail.innerHTML=terms.join('<i>+</i>')+'<i>=</i><span class="sum"><small>Total</small><b>'+money(total)+'</b> jetons</span>'
+  +(unit>1?'<i>→</i><span class="sum"><small>Couleur à '+unit+' €</small>'+money(total)+' × '+unit+' = <b>'+money(total*unit)+' €</b></span>':'')
+ calcDetail.hidden=false
+}
 const backButton=document.getElementById('previous')
 function snapshot(){
- return {n:Number(winner.textContent),board:felt.innerHTML,total,active,
+ return {n:Number(winner.textContent),board:felt.innerHTML,total,active,piles:roundPiles,
  fields:payments.map(({form,input,message,ok,skip})=>({
  state:form.className,value:input.value,locked:input.disabled,
  message:message.textContent,ok:ok.textContent,skip:skip.textContent
@@ -346,6 +348,8 @@ function restore(saved){
  clearTimeout(timer)
  const {n}=saved
  total=saved.total
+ roundPiles=saved.piles
+ calcDetail.hidden=true
  winner.textContent=n;winner.style.background=color(n)
  sector.textContent=zone(wheel.indexOf(n));race(n)
  drawSurface(felt,saved.board)
@@ -381,13 +385,17 @@ function round(){
  winner.textContent=n;winner.style.background=color(n);sector.textContent=zone(wheel.indexOf(n));race(n)
  const pos=bets.find(b=>b.nums.length===1&&b.nums[0]===n);s+=n===0?zeroCell(true):rect(pos.x-36,pos.y-35,72,70,'none','#ffda72',5)
  total=0
- for(const {b,k} of remote?.piles??stacks(savedLevel,pool)){
-
+ roundPiles=[]
+ calcDetail.hidden=true
+ for(const {b,k} of remote?.piles??stacks(sprint.running?sprint.level():savedLevel,pool)){
  total+=k*b.pay
+ roundPiles.push({pay:b.pay,k})
  s+=chip(b.x,b.y,k,'#ff91ad')
  }
 
  drawSurface(felt,s)
+ dealChips(felt)
+ rollBall(track,n)
  clearTimeout(timer)
  for(const {form,input,ok,skip,message,hint} of payments){
   form.className=''
@@ -412,6 +420,7 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
   activate(i)
   form.className='revealed'
   message.textContent='Réponse : '+answer().toLocaleString('fr-FR')+(i?' €':' jetons')
+  explain(Number(form.dataset.unit))
  }
  function finish(pass){
   if(input.disabled)return
@@ -422,10 +431,12 @@ const payments=Array.from(document.querySelectorAll('.payments form'),(form,i)=>
    if(!returnRound)calcStreak.miss()
    answerFeedback(false)
    form.className='wrong';message.textContent='Réessayez'
+   nudge(form,'shake')
    input.focus();input.select()
    return
   }
   form.className=pass?'skipped':'correct'
+  if(!pass)nudge(form,'pop')
   if(pass)input.value=''
   ok.textContent=pass?'—':'✓ OK'
   message.textContent=pass?'Passé':'Correct';skip.textContent=pass?'Passé':'✓ OK'
@@ -463,6 +474,7 @@ function enterKey(key){
  const p=payments[active]
  if(!p||p.input.disabled)return
  const {input,form}=p
+ if(key!=='OK')tableSound.tap()
  if(key==='OK'){
   if(input.value)form.requestSubmit()
   return
@@ -573,7 +585,12 @@ function zoomNumbers(on){
 numberZoom.onclick=()=>zoomNumbers(!numberViewport.classList.contains('magnified'))
 const chooseNumbers=document.getElementById('chooseNumbers')
 const numberSummary=document.getElementById('numberSummary')
-let draftWinners=[],picks=new Set()
+let draftWinners=[...selectedWinners],picks=new Set()
+function describeWinners(numbers){
+ if(!numbers.length)return 'Tous les numéros'
+ return numbers.join()===firstDozen.join()?'1ʳᵉ douzaine · 1 à 12':numbers.join(' · ')
+}
+numberSummary.textContent=describeWinners(draftWinners)
 function updateNumberPanel(){
  for(const button of gridNumbers.querySelectorAll('button')){
   button.setAttribute('aria-pressed',String(picks.has(Number(button.value))))
@@ -614,7 +631,7 @@ function toggleNumberPanel(open){
   updateNumberPanel()
   document.getElementById('cancelNumbers').focus()
  }else{
-  numberSummary.textContent=draftWinners.length?draftWinners.join(' · '):'Tous les numéros'
+  numberSummary.textContent=describeWinners(draftWinners)
   if(menu.open)chooseNumbers.focus()
  }
 }
@@ -689,8 +706,33 @@ const sprint=(()=>{
  const el=id=>document.getElementById(id)
  const panel=el('sprintPanel'),btn=el('sprintBtn'),page=el('exercise'),clock=el('spClock')
  const save=el('spSave')
+ let lastTick=0
  let running=false,start,end,hits,errors,tick,free,result
  const level=()=>hits<4?1:hits<8?3:5
+ const bonus=()=>hits<=4?10:hits<=8?15:20
+ const offline=el('spOffline'),bar=el('spBar'),scoresKey='rouletteHorsLigne'
+ function localScores(){
+  try{return JSON.parse(localStorage.getItem(scoresKey))||[]}catch{return []}
+ }
+ // Mêmes fréquences que le challenge : le 5 une fois sur deux, 4 et 6 pour 35 %, 0 à 3 pour 15 %.
+ function localWinner(){
+  const ticket=Math.random()
+  return ticket<.5?5:ticket<.675?4:ticket<.85?6:randomInt(0,3)
+ }
+ function saveLocal(){
+  const entry={hits,errors,seconds:result.seconds,at:Date.now()}
+  const list=[...localScores(),entry].sort((a,b)=>b.hits-a.hits||a.errors-b.errors||a.seconds-b.seconds).slice(0,10)
+  try{localStorage.setItem(scoresKey,JSON.stringify(list))}catch{}
+  return list[0].at===entry.at
+ }
+ function flash(text,good){
+  clock.querySelector('em')?.remove()
+  const note=document.createElement('em')
+  note.className=good?'gain':'loss'
+  note.textContent=text
+  clock.append(note)
+  setTimeout(()=>note.remove(),900)
+ }
  const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
  const endpoint='https://shuqgpzsmvbsaujzplds.supabase.co/rest/v1/rpc/roulette_chrono'
  const publishable='sb_publishable_eNzmlcDkIfVksItXOmbLRA_Aa74R9tv'
@@ -724,18 +766,46 @@ const sprint=(()=>{
   for(const button of el('spTabs').children)button.setAttribute('aria-pressed',String(period===button.value))
 
   el('spBoard').textContent='Chargement…'
+  el('spBoardTitle').textContent='Classement · Top 10'
+  el('spNotice').hidden=false
   try{
    const data=await rpc(period)
-   if(request===id)display(data)
+   if(request===id){display(data);offline.hidden=true}
   }catch{
-   if(request===id)el('spBoard').textContent='Classement indisponible. Retouchez la période pour réessayer.'
+   if(request!==id)return
+   const scores=localScores()
+   offline.hidden=false
+   if(!scores.length){
+    el('spBoard').textContent='Classement indisponible. Retouchez la période pour réessayer.'
+    return
+   }
+   el('spBoardTitle').textContent='Vos scores hors ligne · cet appareil'
+   el('spNotice').hidden=true
+   display(scores.map(x=>({...x,name:new Date(x.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})})))
   }
  }
  for(const button of el('spTabs').children)button.onclick=()=>{period=button.value;board()}
  function layout(){
   if(!session)return null
+  if(session.local)return {n:localWinner()}
   const {n,places,chips}=session.board
   return {n,piles:places.map((nums,i)=>({b:bets.find(b=>b.nums.join()===nums.join()),k:chips[i]}))}
+ }
+ function validateLocal(){
+  const correct=Number(payments[0].input.value)===total
+  if(correct){
+   hits++
+   end+=bonus()*1000
+   flash('+'+bonus()+' s',true)
+   answerFeedback(true,hits===4||hits===8)
+   round()
+  }else{
+   errors++
+   end-=5000
+   if(end>performance.now())mistake()
+   else answerFeedback(false)
+  }
+  update()
  }
  async function validate(){
   const id=epoch,guess=Number(payments[0].input.value),attempt=hits+errors
@@ -752,6 +822,7 @@ const sprint=(()=>{
    end=performance.now()+data.ms
    payments[0].input.disabled=false
    if(correct){
+    flash('+'+bonus()+' s',true)
     answerFeedback(true,hits===4||hits===8)
     round()
    }else if(data.ms>0)mistake()
@@ -767,6 +838,8 @@ const sprint=(()=>{
   answerFeedback(false)
   payments[0].form.className='wrong'
   payments[0].message.textContent='−5 s · Réessayez'
+  flash('−5 s',false)
+  nudge(payments[0].form,'shake')
   payments[0].input.value=''
  }
  function show(done){
@@ -782,10 +855,17 @@ const sprint=(()=>{
   el('spStart').textContent=done?'Rejouer':'Démarrer'
   el('spTitle').textContent=done?'Temps écoulé':'Challenge 104'
   if(done){
-   el('spSummary').textContent='✓ '+hits+' corrects · ✗ '+errors+' erreurs · '+time(result.seconds)
-   save.hidden=!hits
+   el('spSummary').textContent='✓ '+hits+(hits>1?' corrects':' correct')+' · ✗ '+errors+(errors>1?' erreurs':' erreur')+' · '+time(result.seconds)
+   save.hidden=!hits||result.local
    save.reset()
+   if(result.local){
+    const top=hits>0&&saveLocal()
+    el('spPrivacy').textContent=(top?'Nouveau record sur cet appareil ! ':'')+'Partie hors ligne : le score reste sur cet appareil et n’entre pas dans le classement.'
+   }
+   tableSound.finish()
   }
+  offline.hidden=!(done&&result.local)
+  offline.textContent=done?'Rejouer hors ligne':'S’entraîner hors ligne'
   board()
   panel.showModal()
   panel.scrollTop=0
@@ -794,7 +874,7 @@ const sprint=(()=>{
   epoch++;session=null;waiting=false
   running=false
   clearInterval(tick)
-  clock.hidden=true
+  clock.hidden=bar.hidden=true
   page.hidden=true
   el('home').hidden=false
   page.querySelector('header span').textContent='Calcul des paiements'
@@ -812,17 +892,22 @@ const sprint=(()=>{
   const now=performance.now()
   if(now>=end){
    if(waiting)return
-   result={hits,errors,ticket:session?.ticket,seconds:session?.seconds??Math.ceil((end-start)/1000)}
+   result={hits,errors,local:Boolean(session?.local),ticket:session?.ticket,seconds:session?.seconds??Math.ceil((end-start)/1000)}
    stop()
    show(true)
    return
   }
-  clock.firstChild.textContent=time(Math.ceil((end-now)/1000))
-  clock.lastChild.textContent='✓ '+hits+' · '+({1:'Novice',3:'Intermédiaire',5:'Avancé'})[level()]
+  const left=Math.ceil((end-now)/1000)
+  if(left<=10&&left!==lastTick)tableSound.tick()
+  lastTick=left
+  bar.style.setProperty('--left',Math.min(1,(end-now)/90000))
+  bar.classList.toggle('urgent',left<=10)
+  clock.firstElementChild.textContent=time(left)
+  clock.children[1].textContent='✓ '+hits+' · '+({1:'Novice',3:'Intermédiaire',5:'Avancé'})[level()]
   clock.classList.toggle('urgent',end-now<=10000)
  }
  function submit(){
-  if(!waiting&&session&&performance.now()<end)return validate()
+  if(!waiting&&session&&performance.now()<end)return session.local?validateLocal():validate()
   update()
  }
  btn.onclick=()=>{if(running){stop();show(false)}}
@@ -841,11 +926,20 @@ const sprint=(()=>{
     session=data
    }catch{
     if(epoch!==id)return
-    status.textContent='Serveur indisponible. Vérifiez votre connexion et réessayez.'
+    status.textContent='Serveur indisponible. Réessayez, ou entraînez-vous hors ligne.'
+    offline.hidden=false
     play.disabled=false
     return
    }
   }
+  begin()
+ }
+ offline.onclick=()=>{
+  epoch++
+  session={local:true,ms:90000}
+  begin()
+ }
+ function begin(){
   panel.close()
   el('home').hidden=true
   page.hidden=false
@@ -860,7 +954,7 @@ const sprint=(()=>{
   row.style.setProperty('--columns',1)
   page.classList.add('timed')
 
-  clock.hidden=false
+  clock.hidden=bar.hidden=false
   round()
   start=performance.now()
   end=start+session.ms

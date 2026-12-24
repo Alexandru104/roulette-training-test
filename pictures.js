@@ -75,6 +75,7 @@ let pictureTimer
   current=render(models[rounds[i]].map(j=>spots[j]))
   el("picProgress").textContent=(i%byGain.size+1)+" / "+byGain.size
   drawSurface(table,current.svg)
+  dealChips(table)
   field.value=output.textContent=field.className=''
   el('picPrev').disabled=i===0
  }
@@ -86,10 +87,12 @@ let pictureTimer
    const correct=Number(field.value)===r.sum
   answerFeedback(correct)
    field.className=correct?'right':'error'
+   nudge(field,correct?'pop':'shake')
    output.textContent=correct?'Exact !':'Réessayez'
    if(correct)pictureTimer=setTimeout(()=>show(index+1),1100)
    return
   }
+  tableSound.tap()
   if(k==='⌫')field.value=field.value.slice(0,-1)
   else if(field.className==='error')field.value=k
   else if(field.value.length<3)field.value+=k

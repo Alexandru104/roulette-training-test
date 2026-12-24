@@ -117,3 +117,8 @@
 #crapsChoices .cpWarning{grid-column:1/-1;border-left:3px solid #efcc87;background:#efcc8710;padding:10px 14px;border-radius:4px}
 #crapsChoices .cpWarning strong{color:#efcc87}
 #gameChoices .gameArt:has(.cpBadge){min-height:145px}
+
+/* Le menu des jeux dans le bandeau de l'accueil */
+#home .hero #gameHeading a{padding:0 0 8px}
+#home #gameHeading h1{margin:0}
+#home:has(.catalog[hidden]) #progressStrip{display:none}

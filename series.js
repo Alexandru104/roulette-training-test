@@ -61,7 +61,7 @@ const seriesGroups=[
  for(const group of groups){
   const button=document.createElement('button')
   button.textContent=group.name
-  button.onclick=()=>display(group)
+  button.onclick=()=>{display(group);dealChips(board)}
   buttons.append(button)
  }
  function drawTest(){
@@ -100,6 +100,8 @@ const seriesGroups=[
   if(qty>2)placed.delete(key)
   else placed.set(key,qty)
   drawTest()
+  if(qty>2)tableSound.lift()
+  else dropPile(board.querySelector('.placed [data-position="'+key+'"] .pile'))
  }
  board.onclick=put
  board.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();put(e)}}

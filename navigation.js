@@ -3,6 +3,7 @@ const exerciseView=document.getElementById('exercise')
 function showView(){
  sprint.leave()
  const diceOpen=crapsSchool.route(location.hash)
+
  const callsOpen=location.hash==='#annonces'
  document.getElementById('calls').hidden=!callsOpen
  if(callsOpen)document.getElementById('calls').dispatchEvent(new Event('exercise-open'))
@@ -14,6 +15,7 @@ function showView(){
  document.getElementById('orderPage').hidden=!order
  if(order)centerOrder()
  homeView.hidden=diceOpen||callsOpen||playing||picture||order||series
+ if(!homeView.hidden)progress.refresh()
  document.getElementById('pictures').hidden=!picture
  if(!picture)clearTimeout(pictureTimer)
  exerciseView.hidden=!playing
@@ -172,6 +174,7 @@ if(!homeView.hidden && !location.hash && matchMedia('(prefers-reduced-motion: no
  const logo=intro.querySelector('svg')
  logo.lastElementChild.classList.add('introMark')
  logo.lastElementChild.insertAdjacentHTML('beforebegin',rouletteIntro())
+ homeView.prepend(intro)
  const stop=spinIntro(intro)
  const dismiss=()=>{
   stop()
@@ -183,8 +186,13 @@ if(!homeView.hidden && !location.hash && matchMedia('(prefers-reduced-motion: no
  intro.onclick=dismiss
  window.addEventListener('keydown',dismiss)
  window.addEventListener('hashchange',dismiss)
- homeView.prepend(intro)
  const timeout=setTimeout(dismiss,3900)
+ // L'étoile brille à 1,65 s. Si le navigateur bloque le son, l'entrée reste muette.
+ const shown=performance.now()
+ if(tableSound.enabled)tableSound.allowed().then(ready=>{
+  const delay=1.65-(performance.now()-shown)/1000
+  if(ready&&delay>0&&intro.isConnected)tableSound.sparkle(delay)
+ })
 }
 
 function menuChip(x,y,r){
