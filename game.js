@@ -296,10 +296,8 @@ function stacks(levelValue,pool){
  return piles
 }
 let enabled=new Set([0,1,2,3,4])
-// Par défaut, la première douzaine. Une sélection vide garde le tirage libre.
-// Le filtre vise uniquement le gagnant.
-const firstDozen=Array.from({length:12},(_,i)=>i+1)
-let selectedWinners=[...firstDozen],winnerBag=[]
+// Une sélection vide tire au hasard sur tout le tapis. Le filtre vise uniquement le gagnant.
+let selectedWinners=[],winnerBag=[]
 function nextWinner(numbers){
  if(!selectedWinners.length)return numbers[randomInt(0,numbers.length-1)]
  if(!winnerBag.length){
@@ -507,7 +505,9 @@ function focusWinner(zoom=phoneLayout.matches){
  const offset=compact?6:0
  let top=compact?38+offset:0,bottom=compact?294+offset:390
  // A short landscape viewport can omit a distant row only if it has no chips.
- if(compact&&matchMedia('(orientation:landscape) and (max-height:600px)').matches&&n){
+ // Le Challenge reste entre 0 et 6 : son cadrage ne change jamais.
+ const steady=sprint.running
+ if(compact&&!steady&&matchMedia('(orientation:landscape) and (max-height:600px)').matches&&n){
   const ys=Array.from(felt.querySelectorAll(':scope > g[transform]'),g=>g.transform.baseVal.getItem(0).matrix.f)
   const middle=234-76*((n-1)%3)
   if(Math.min(middle,...ys)>=158)top=113
@@ -515,7 +515,7 @@ function focusWinner(zoom=phoneLayout.matches){
  }
  felt.style.setProperty('--fit',1120/(bottom-top))
  felt.setAttribute('viewBox','0 '+top+' 1120 '+(bottom-top))
- const x=n?131+78*Math.floor((n-1)/3):53
+ const x=n&&!steady?131+78*Math.floor((n-1)/3):53
  box.scrollLeft=zoom?viewCoord(x)*felt.clientWidth/1120-box.clientWidth/2:0
 }
 bindZoom(felt,()=>focusWinner(!felt.parentElement.classList.contains('zoom')))
@@ -588,7 +588,7 @@ const numberSummary=document.getElementById('numberSummary')
 let draftWinners=[...selectedWinners],picks=new Set()
 function describeWinners(numbers){
  if(!numbers.length)return 'Tous les numéros'
- return numbers.join()===firstDozen.join()?'1ʳᵉ douzaine · 1 à 12':numbers.join(' · ')
+ return numbers.join(' · ')
 }
 numberSummary.textContent=describeWinners(draftWinners)
 function updateNumberPanel(){

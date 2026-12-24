@@ -98,7 +98,8 @@ const tableSound=(()=>{
   lift(){play(now=>{clack(now,.4);tone(520,now,.03,.06,{to:340})})},
   tap(){play(now=>tone(880,now,.022,.03,{attack:.001,wet:false}))},
   tick(){play(now=>{tone(1250,now,.06,.05,{attack:.001});tone(620,now,.05,.06,{attack:.001})})},
-  // La bille ralentit : les cases défilent de moins en moins vite, puis elle tombe.
+  // La bille roule sur le bois, frôle les séparateurs, puis tombe dans la case.
+  // Tout se joue entre 1,5 et 4 kHz, là où un haut-parleur de téléphone porte.
   ball(ms){
    play(now=>{
     const length=ms/1000,source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain()
@@ -106,19 +107,21 @@ const tableSound=(()=>{
     source.buffer=grain
     source.loop=true
     band.type='bandpass'
-    band.Q.value=1.6
-    band.frequency.setValueAtTime(1500,now)
-    band.frequency.exponentialRampToValueAtTime(620,now+length)
+    band.Q.value=1.1
+    band.frequency.setValueAtTime(3200,now)
+    band.frequency.exponentialRampToValueAtTime(1500,now+length)
     gain.gain.setValueAtTime(0,now)
-    gain.gain.linearRampToValueAtTime(.032,now+.06)
-    gain.gain.linearRampToValueAtTime(.008,now+length*.86)
-    gain.gain.linearRampToValueAtTime(0,now+length)
+    gain.gain.linearRampToValueAtTime(.12,now+.07)
+    gain.gain.linearRampToValueAtTime(.05,now+length*.7)
+    gain.gain.linearRampToValueAtTime(0,now+length*.92)
     source.connect(band).connect(gain).connect(out)
     source.start(now)
     source.stop(now+length)
-    for(const [part,force] of [[.8,.35],[.9,.28],[.965,.2]]){
-     tone(1480,now+length*part,.05*force*2,.05,{attack:.001})
-     hiss(now+length*part,2600,1.4,.1*force,.02)
+    // Même ralentissement que la bille à l'écran : les tics s'espacent.
+    for(let left=36;left>0;left-=3)hiss(now+length*(1-(left/41)**(1/2.6)),2900,2.2,.13,.018)
+    for(const [part,force] of [[.8,1],[.9,.75],[.97,.55]]){
+     tone(2350,now+length*part,.075*force,.06,{attack:.001})
+     hiss(now+length*part,3300,1.4,.16*force,.025)
     }
    })
   },
@@ -150,8 +153,29 @@ const tableSound=(()=>{
     return ctx.state==='running'
    }catch{return false}
   },
-  // À peine audible : l'étoile du monogramme qui scintille.
-  sparkle(delay){play(now=>{tone(2637,now+delay,.011,.4);tone(3951,now+delay+.03,.005,.3)})},
+  // L'étoile du monogramme : un souffle monte, puis des gouttes de verre s'égrènent.
+  sparkle(delay){
+   play(now=>{
+    const star=now+delay,lead=Math.min(.4,delay),source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain()
+    gain.gain.value=0
+    source.buffer=grain
+    source.loop=true
+    band.type='bandpass'
+    band.Q.value=2.5
+    band.frequency.setValueAtTime(1800,star-lead)
+    band.frequency.exponentialRampToValueAtTime(7000,star)
+    gain.gain.setValueAtTime(0,star-lead)
+    gain.gain.linearRampToValueAtTime(.03,star)
+    gain.gain.exponentialRampToValueAtTime(.0001,star+.25)
+    source.connect(band).connect(gain)
+    gain.connect(out)
+    gain.connect(room)
+    source.start(star-lead)
+    source.stop(star+.3)
+    ;[1318.5,1975.5,2637,3322.4,3951].forEach((hz,i)=>bell(hz,star+i*.065,.05-i*.006,.9-i*.08))
+    bell(2637,star+.52,.018,1)
+   })
+  },
   finish(){
    play(now=>{
     bell(392,now,.09,.7);bell(523.25,now+.16,.09,.9)
